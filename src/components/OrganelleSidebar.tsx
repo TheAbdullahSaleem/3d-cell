@@ -58,16 +58,16 @@ export function OrganelleSidebar({
     <aside
       className={
         variant === 'sheet'
-          ? 'chrome-bar animate-panel-in flex max-h-[62vh] w-full flex-col overflow-hidden rounded-t-2xl border-t'
-          : 'panel-surface animate-panel-in flex max-h-full w-66 flex-col overflow-hidden rounded-2xl'
+          ? 'chrome-bar animate-panel-in flex max-h-[62vh] w-full flex-col overflow-hidden rounded-t-xl border-t'
+          : 'panel-surface animate-panel-in flex max-h-full w-66 flex-col overflow-hidden rounded-xl'
       }
     >
-      <div className="flex items-center justify-between border-b border-stone-900/8 px-3.5 py-2.5">
+      <div className="flex items-center justify-between border-b border-white/10 px-3.5 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold tracking-tight text-stone-900">
+          <span className="text-xs font-semibold tracking-tight text-zinc-100">
             Structures
           </span>
-          <span className="font-mono-tech rounded bg-stone-900/6 px-1.5 py-0.5 text-[10px] font-medium text-stone-600">
+          <span className="font-mono-tech rounded bg-white/8 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
             {ORGANELLES.length - hiddenIds.size}/{ORGANELLES.length}
           </span>
         </div>
@@ -76,7 +76,7 @@ export function OrganelleSidebar({
             <button
               type="button"
               onClick={onShowAll}
-              className="btn-press cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-900/8"
+              className="btn-press cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium text-[#f29179] hover:bg-[#e86f52]/15"
             >
               Show all
             </button>
@@ -85,30 +85,30 @@ export function OrganelleSidebar({
             type="button"
             onClick={() => onSetOpen(false)}
             aria-label="Close structures panel"
-            className="btn-press cursor-pointer rounded-md p-1 text-stone-500 hover:bg-stone-900/6 hover:text-stone-900"
+            className="btn-press cursor-pointer rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
           >
             <PanelLeftClose className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div className="border-b border-stone-900/8 px-3 py-2.5">
+      <div className="border-b border-white/10 px-3 py-2.5">
         <div className="relative flex items-center">
-          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-stone-400" />
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search structures..."
             aria-label="Search structures"
-            className="w-full rounded-xl border border-stone-900/10 bg-white/80 py-1.5 pl-8 pr-7 text-xs text-stone-800 placeholder:text-stone-400 focus:border-amber-700/50 focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-white/10 bg-white/5 py-1.5 pl-8 pr-7 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#e86f52]/60 focus:bg-white/8 focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="absolute right-2 cursor-pointer rounded p-0.5 text-stone-400 hover:text-stone-700"
+              className="absolute right-2 cursor-pointer rounded p-0.5 text-zinc-400 hover:text-zinc-200"
             >
               <X className="h-3 w-3" />
             </button>
@@ -118,13 +118,13 @@ export function OrganelleSidebar({
 
       <div className="thin-scroll flex-1 space-y-3.5 overflow-y-auto px-2 py-3">
         {grouped.size === 0 ? (
-          <p className="px-2 py-6 text-center text-xs text-stone-500">
+          <p className="px-2 py-6 text-center text-xs text-zinc-500">
             No structures match &ldquo;{query}&rdquo;
           </p>
         ) : (
           Array.from(grouped.entries()).map(([category, items]) => (
             <div key={category}>
-              <div className="px-2.5 pb-1 text-[11px] font-medium text-stone-400">
+              <div className="px-2.5 pb-1 text-[11px] font-medium text-zinc-500">
                 {category}
               </div>
               <div className="space-y-0.5">
@@ -136,8 +136,8 @@ export function OrganelleSidebar({
                       key={org.id}
                       className={`group flex items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors duration-150 ${
                         isSelected
-                          ? 'bg-stone-900 text-stone-50'
-                          : 'text-stone-700 hover:bg-stone-900/[0.045] hover:text-stone-950'
+                          ? 'bg-[#e86f52] text-white'
+                          : 'text-zinc-300 hover:bg-white/6 hover:text-zinc-100'
                       }`}
                     >
                       <button
@@ -147,7 +147,7 @@ export function OrganelleSidebar({
                       >
                         <span
                           className={`truncate text-xs font-medium ${
-                            isHidden && !isSelected ? 'text-stone-400 line-through' : ''
+                            isHidden && !isSelected ? 'text-zinc-500 line-through' : ''
                           }`}
                         >
                           {org.name}
@@ -159,8 +159,8 @@ export function OrganelleSidebar({
                         aria-label={isHidden ? `Show ${org.name}` : `Hide ${org.name}`}
                         className={`btn-press ml-1.5 cursor-pointer rounded p-1 ${
                           isSelected
-                            ? 'text-stone-300 hover:bg-white/10 hover:text-white'
-                            : 'text-stone-400 opacity-60 hover:bg-stone-900/6 hover:text-stone-800 group-hover:opacity-100'
+                            ? 'text-white/80 hover:bg-white/15 hover:text-white'
+                            : 'text-zinc-500 opacity-60 hover:bg-white/10 hover:text-zinc-200 group-hover:opacity-100'
                         }`}
                       >
                         {isHidden ? (

@@ -84,15 +84,15 @@ export function ControlDock({
     >
       {/* Floating Adjust Popover (Cutaway, Explode, Labels, Orbit, Shell, Reset) */}
       {adjustOpen && (
-        <div className="panel-surface animate-panel-in mb-2.5 w-76 rounded-2xl p-3.5">
+        <div className="panel-surface animate-panel-in mb-2.5 w-76 rounded-xl p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-xs font-semibold text-stone-900">
+            <span className="text-xs font-semibold text-zinc-100">
               Viewport &amp; Dissection
             </span>
             <button
               type="button"
               onClick={onResetView}
-              className="btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-stone-600 hover:bg-stone-900/6 hover:text-stone-900"
+              className="btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-zinc-400 hover:bg-white/8 hover:text-zinc-100"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reset all</span>
@@ -100,10 +100,10 @@ export function ControlDock({
           </div>
 
           {viewMode === 'layers' && (
-            <div className="mb-3 space-y-2.5 border-b border-stone-900/8 pb-3">
-              <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
+            <div className="mb-3 space-y-2.5 border-b border-white/10 pb-3">
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-zinc-300">
                 <span className="flex items-center gap-1.5">
-                  <Scissors className="h-3.5 w-3.5 text-stone-500" />
+                  <Scissors className="h-3.5 w-3.5 text-zinc-400" />
                   Cutaway
                 </span>
                 <div className="flex items-center gap-2">
@@ -117,15 +117,15 @@ export function ControlDock({
                     aria-label="Cutaway cross-section"
                     className="studio-slider w-24"
                   />
-                  <span className="font-mono-tech w-8 text-right text-[11px] text-stone-500">
+                  <span className="font-mono-tech w-8 text-right text-[11px] text-zinc-400">
                     {Math.round(cutaway * 100)}%
                   </span>
                 </div>
               </label>
 
-              <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-zinc-300">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-stone-500" />
+                  <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
                   Explode
                 </span>
                 <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function ControlDock({
                     aria-label="Explode cell layers"
                     className="studio-slider w-24"
                   />
-                  <span className="font-mono-tech w-8 text-right text-[11px] text-stone-500">
+                  <span className="font-mono-tech w-8 text-right text-[11px] text-zinc-400">
                     {Math.round(explode * 100)}%
                   </span>
                 </div>
@@ -153,10 +153,10 @@ export function ControlDock({
                 type="button"
                 onClick={onToggleLabels}
                 aria-pressed={showLabels}
-                className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-1.5 text-xs font-medium ${
+                className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 text-xs font-medium ${
                   showLabels
-                    ? 'border-stone-900 bg-stone-900 text-white'
-                    : 'border-stone-900/10 bg-white text-stone-700 hover:bg-stone-50'
+                    ? 'border-zinc-100 bg-zinc-100 text-zinc-950'
+                    : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
                 }`}
               >
                 <Tag className="h-3.5 w-3.5" />
@@ -168,10 +168,10 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
-              className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-1.5 text-xs font-medium ${
+              className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 text-xs font-medium ${
                 autoRotate
-                  ? 'border-stone-900 bg-stone-900 text-white'
-                  : 'border-stone-900/10 bg-white text-stone-700 hover:bg-stone-50'
+                  ? 'border-zinc-100 bg-zinc-100 text-zinc-950'
+                  : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
               }`}
             >
               <RotateCw className="h-3.5 w-3.5" />
@@ -184,7 +184,7 @@ export function ControlDock({
                   type="button"
                   onClick={onShowAllLayers}
                   disabled={!nextOrganelleName}
-                  className="btn-press cursor-pointer rounded-xl border border-stone-900/10 bg-white py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40"
+                  className="btn-press cursor-pointer rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 disabled:opacity-40"
                 >
                   Show all 14
                 </button>
@@ -192,7 +192,7 @@ export function ControlDock({
                   type="button"
                   onClick={onResetToShell}
                   disabled={!canRemoveLast}
-                  className="btn-press cursor-pointer rounded-xl border border-stone-900/10 bg-white py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40"
+                  className="btn-press cursor-pointer rounded-lg border border-white/10 bg-white/5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 disabled:opacity-40"
                 >
                   Shell only
                 </button>
@@ -202,11 +202,11 @@ export function ControlDock({
         </div>
       )}
 
-      {/* Compact Floating Bottom Pill */}
-      <div className="panel-surface flex items-center gap-1.5 rounded-2xl px-2.5 py-1.5">
+      {/* Compact Floating Bottom Dock */}
+      <div className="panel-surface flex items-center gap-1.5 rounded-xl px-2 py-1.5">
         {viewMode === 'layers' ? (
           <>
-            <span className="font-mono-tech px-2 text-[11px] font-medium text-stone-500">
+            <span className="font-mono-tech px-2 text-[11px] font-medium text-zinc-400">
               {visibleLayerCount}/{totalLayerCount}
             </span>
             <button
@@ -214,7 +214,7 @@ export function ControlDock({
               onClick={onRemoveLastLayer}
               disabled={!canRemoveLast}
               aria-label="Remove last organelle"
-              className="btn-press cursor-pointer rounded-xl p-1.5 text-stone-700 hover:bg-stone-900/6 disabled:opacity-35"
+              className="btn-press cursor-pointer rounded-lg p-1.5 text-zinc-300 hover:bg-white/10 disabled:opacity-35"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -222,7 +222,7 @@ export function ControlDock({
               type="button"
               onClick={onAddNextLayer}
               disabled={!nextOrganelleName}
-              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-40"
+              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-white disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="max-w-[170px] truncate">
@@ -233,10 +233,10 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoBuild}
               aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
-              className={`btn-press flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+              className={`btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                 autoBuild
-                  ? 'bg-amber-700 text-white'
-                  : 'text-stone-700 hover:bg-stone-900/6'
+                  ? 'bg-[#e86f52] text-white'
+                  : 'text-zinc-300 hover:bg-white/10'
               }`}
             >
               {autoBuild ? (
@@ -247,16 +247,16 @@ export function ControlDock({
               <span>{autoBuild ? 'Pause' : 'Auto'}</span>
             </button>
 
-            <div className="mx-0.5 h-4 w-px bg-stone-900/10" />
+            <div className="mx-0.5 h-4 w-px bg-white/12" />
 
             <button
               type="button"
               onClick={onToggleLiveSim}
               aria-pressed={liveSim}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                 liveSim
-                  ? 'bg-amber-700 text-white'
-                  : 'text-stone-700 hover:bg-stone-900/6'
+                  ? 'bg-[#e86f52] text-white'
+                  : 'text-zinc-300 hover:bg-white/10'
               }`}
             >
               <Activity className="h-3.5 w-3.5" />
@@ -269,10 +269,10 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ${
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
                 autoRotate
-                  ? 'bg-stone-900 text-white'
-                  : 'text-stone-700 hover:bg-stone-900/6'
+                  ? 'bg-[#e86f52] text-white'
+                  : 'text-zinc-300 hover:bg-white/10'
               }`}
             >
               <RotateCw className="h-3.5 w-3.5" />
@@ -281,7 +281,7 @@ export function ControlDock({
             <button
               type="button"
               onClick={onResetView}
-              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-900/6"
+              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
@@ -294,10 +294,10 @@ export function ControlDock({
             type="button"
             onClick={() => setAdjustOpen((v) => !v)}
             aria-expanded={adjustOpen}
-            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
               adjustOpen
-                ? 'bg-stone-900 text-white'
-                : 'text-stone-700 hover:bg-stone-900/6'
+                ? 'bg-zinc-100 text-zinc-950'
+                : 'text-zinc-300 hover:bg-white/10'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />

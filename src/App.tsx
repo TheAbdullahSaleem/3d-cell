@@ -235,40 +235,50 @@ export function App() {
   }, [inspectedOrganelleId]);
 
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#f3f0ea]">
-      {/* Floating Top Header Pills */}
+    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#0e1015]">
+      {/* Floating Top Header Modules */}
       <header className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2 sm:inset-x-4">
-        <div className="panel-surface pointer-events-auto flex items-center gap-2 rounded-full px-3 py-1.5">
+        <div className="panel-surface pointer-events-auto flex items-center gap-2.5 rounded-xl px-2.5 py-1.5">
           {!sidebarOpen && !inspectedOrganelleId && (
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open structures panel"
-              className="btn-press hidden cursor-pointer rounded-full p-1 text-stone-700 hover:bg-stone-900/6 lg:inline-flex"
+              className="btn-press hidden cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-zinc-100 lg:inline-flex"
             >
               <PanelLeft className="h-4 w-4" />
             </button>
           )}
           <div className="flex items-center gap-2">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-4.5 w-4.5 shrink-0 text-stone-900"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-              />
-              <circle cx="12" cy="12" r="3.25" stroke="#b45309" strokeWidth="1.75" />
-            </svg>
+            {/* Custom Eukaryotic Cell Specimen Emblem */}
+            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-lg border border-[#e86f52]/35 bg-[#e86f52]/14">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-4.5 w-4.5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2.75C16.95 2.75 21 6.15 21 11.4c0 5.4-3.75 9.85-9.2 9.85-5.3 0-8.8-3.95-8.8-9.15 0-5.45 3.9-9.35 9-9.35Z"
+                  stroke="#f4f4f5"
+                  strokeWidth="1.5"
+                />
+                <circle cx="10.75" cy="11.5" r="3.4" stroke="#e86f52" strokeWidth="1.5" />
+                <circle cx="10.75" cy="11.5" r="1.25" fill="#e86f52" />
+                <path
+                  d="M16.2 8.2c.9.9 1.25 2.2.85 3.4"
+                  stroke="#a1a1aa"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+                <circle cx="14.5" cy="16.4" r="1" fill="#a1a1aa" />
+              </svg>
+            </div>
             <div className="flex items-baseline gap-1.5">
-              <h1 className="text-xs font-bold tracking-tight text-stone-950 sm:text-sm">
+              <h1 className="text-xs font-bold tracking-tight text-zinc-100 sm:text-sm">
                 Animal Cell
               </h1>
-              <span className="font-mono-tech hidden text-[10px] text-stone-500 sm:inline">
+              <span className="font-mono-tech hidden text-[10px] text-zinc-400 sm:inline">
                 ~20 &mu;m
               </span>
             </div>
@@ -283,7 +293,7 @@ export function App() {
               setInspectedOrganelleId(null);
               setSelectedSubpartId(null);
             }}
-            className="btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3.5 py-1.5 text-xs font-semibold text-stone-50 shadow-sm hover:bg-stone-800"
+            className="btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-xl bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950 shadow-sm hover:bg-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Cell</span>
@@ -292,7 +302,7 @@ export function App() {
           <div
             role="group"
             aria-label="3D view mode"
-            className="panel-surface pointer-events-auto flex items-center rounded-full p-1"
+            className="panel-surface pointer-events-auto flex items-center gap-0.5 rounded-xl p-1"
           >
             <button
               type="button"
@@ -300,10 +310,10 @@ export function App() {
                 setAutoBuild(false);
                 setViewMode('model');
               }}
-              className={`btn-press cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`btn-press cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
                 viewMode === 'model'
-                  ? 'bg-stone-900 text-stone-50 shadow-xs'
-                  : 'text-stone-600 hover:text-stone-950'
+                  ? 'bg-[#e86f52] text-white shadow-xs'
+                  : 'text-zinc-400 hover:bg-white/6 hover:text-zinc-100'
               }`}
             >
               <span className="sm:hidden">Specimen</span>
@@ -317,10 +327,10 @@ export function App() {
                 setSelectedId(null);
                 setAutoBuild(false);
               }}
-              className={`btn-press cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`btn-press cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
                 viewMode === 'layers'
-                  ? 'bg-stone-900 text-stone-50 shadow-xs'
-                  : 'text-stone-600 hover:text-stone-950'
+                  ? 'bg-[#e86f52] text-white shadow-xs'
+                  : 'text-zinc-400 hover:bg-white/6 hover:text-zinc-100'
               }`}
             >
               <span className="sm:hidden">Layers</span>
@@ -334,7 +344,7 @@ export function App() {
                 setInspectedOrganelleId(target);
                 setSelectedSubpartId(null);
               }}
-              className="btn-press cursor-pointer rounded-full px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-stone-900/6"
+              className="btn-press cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold text-[#f29179] hover:bg-white/6 hover:text-[#ffa58f]"
             >
               <span className="sm:hidden">Organelles</span>
               <span className="hidden sm:inline">Organelle Lab</span>
@@ -348,29 +358,29 @@ export function App() {
             <button
               type="button"
               onClick={startTour}
-              className="panel-surface btn-press hidden cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-800 hover:bg-white lg:flex"
+              className="panel-surface btn-press hidden cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10 lg:flex"
             >
-              <Compass className="h-3.5 w-3.5 text-amber-700" />
+              <Compass className="h-3.5 w-3.5 text-[#e86f52]" />
               <span>Guided Tour</span>
             </button>
           ) : (
-            <div className="panel-surface flex items-center gap-0.5 rounded-full px-1.5 py-1">
+            <div className="panel-surface flex items-center gap-0.5 rounded-xl px-1.5 py-1">
               <button
                 type="button"
                 onClick={() => stepTour(-1)}
                 aria-label="Previous organelle in tour"
-                className="btn-press cursor-pointer rounded-full p-1 text-stone-700 hover:bg-stone-900/6"
+                className="btn-press cursor-pointer rounded-lg p-1 text-zinc-300 hover:bg-white/10"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <span className="font-mono-tech px-1 text-[11px] font-medium text-stone-800">
+              <span className="font-mono-tech px-1.5 text-[11px] font-medium text-zinc-200">
                 {tourIndex + 1}/{ORGANELLES.length}
               </span>
               <button
                 type="button"
                 onClick={() => stepTour(1)}
                 aria-label="Next organelle in tour"
-                className="btn-press cursor-pointer rounded-full p-1 text-stone-700 hover:bg-stone-900/6"
+                className="btn-press cursor-pointer rounded-lg p-1 text-zinc-300 hover:bg-white/10"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -378,7 +388,7 @@ export function App() {
                 type="button"
                 onClick={() => setTourIndex(null)}
                 aria-label="Exit guided tour"
-                className="btn-press cursor-pointer rounded-full p-1 text-stone-400 hover:bg-stone-900/6 hover:text-stone-800"
+                className="btn-press cursor-pointer rounded-lg p-1 text-zinc-500 hover:bg-white/10 hover:text-zinc-200"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -410,11 +420,11 @@ export function App() {
         {/* Center 3D Viewport: Cell Viewer OR Dedicated Organelle Viewer */}
         <main className="relative h-full w-full min-w-0 flex-1">
           <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center text-xs font-medium text-stone-500">
-                Initializing 3D viewport...
-              </div>
-            }
+              fallback={
+                <div className="flex h-full w-full items-center justify-center text-xs font-medium text-zinc-400">
+                  Initializing 3D viewport...
+                </div>
+              }
           >
             {inspectedOrganelleId ? (
               <OrganelleViewer
@@ -491,9 +501,9 @@ export function App() {
                   setSelectedSubpartId(null);
                   setMobileSheet('none');
                 }}
-                className="panel-surface btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-900 hover:bg-white"
+                className="panel-surface btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-white/10"
               >
-                <Box className="h-3.5 w-3.5 text-amber-700" />
+                <Box className="h-3.5 w-3.5 text-[#e86f52]" />
                 <span>Open {selectedOrganelle.name} in Organelle Lab</span>
               </button>
             </div>
@@ -571,13 +581,13 @@ export function App() {
                   onClose={() => setMobileSheet('none')}
                 />
               ) : (
-                <div className="chrome-bar animate-panel-in flex flex-col gap-3 rounded-t-2xl border-t px-4 py-5 text-center">
-                  <p className="text-xs font-medium text-stone-700">
+                <div className="chrome-bar animate-panel-in flex flex-col gap-3 rounded-t-xl border-t px-4 py-5 text-center">
+                  <p className="text-xs font-medium text-zinc-300">
                     No organelle selected yet. Tap a structure in{' '}
                     <button
                       type="button"
                       onClick={() => setMobileSheet('structures')}
-                      className="font-semibold text-amber-800 underline"
+                      className="font-semibold text-[#f29179] underline"
                     >
                       Structures
                     </button>{' '}

@@ -39,11 +39,11 @@ export function MobileBottomBar({
 }: MobileBarProps) {
   return (
     <div className="z-30 flex flex-col lg:hidden">
-      {/* Compact 1-by-1 layer stepper pill in Dissect Layers when no sheet is blocking */}
+      {/* Compact 1-by-1 layer stepper module in Dissect Layers when no sheet is blocking */}
       {viewMode === 'layers' && activeSheet === 'none' && (
         <div className="pointer-events-none flex justify-center px-3 pb-2.5">
-          <div className="panel-surface pointer-events-auto flex items-center gap-1 rounded-full px-2 py-1">
-            <span className="font-mono-tech pl-2 pr-1 text-[11px] font-medium text-stone-600">
+          <div className="panel-surface pointer-events-auto flex items-center gap-1 rounded-xl px-2 py-1">
+            <span className="font-mono-tech pl-2 pr-1 text-[11px] font-medium text-zinc-400">
               {visibleLayerCount}/{totalLayerCount}
             </span>
             <button
@@ -51,7 +51,7 @@ export function MobileBottomBar({
               onClick={onRemoveLastLayer}
               disabled={!canRemoveLast}
               aria-label="Remove last organelle"
-              className="btn-press cursor-pointer rounded-full p-1.5 text-stone-700 hover:bg-stone-900/6 disabled:opacity-35"
+              className="btn-press cursor-pointer rounded-lg p-1.5 text-zinc-300 hover:bg-white/10 disabled:opacity-35"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -59,7 +59,7 @@ export function MobileBottomBar({
               type="button"
               onClick={onAddNextLayer}
               disabled={!nextOrganelleName}
-              className="btn-press flex cursor-pointer items-center gap-1 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-semibold text-stone-50 disabled:opacity-40"
+              className="btn-press flex cursor-pointer items-center gap-1 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-950 disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="max-w-[140px] truncate">
@@ -70,10 +70,10 @@ export function MobileBottomBar({
               type="button"
               onClick={onToggleAutoBuild}
               aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
-              className={`btn-press cursor-pointer rounded-full p-1.5 ${
+              className={`btn-press cursor-pointer rounded-lg p-1.5 ${
                 autoBuild
-                  ? 'bg-amber-700 text-white'
-                  : 'text-stone-700 hover:bg-stone-900/6'
+                  ? 'bg-[#e86f52] text-white'
+                  : 'text-zinc-300 hover:bg-white/10'
               }`}
             >
               {autoBuild ? (
@@ -96,10 +96,10 @@ export function MobileBottomBar({
           onClick={() =>
             onSetSheet(activeSheet === 'structures' ? 'none' : 'structures')
           }
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
             activeSheet === 'structures'
-              ? 'bg-stone-900/8 text-stone-950'
-              : 'text-stone-600'
+              ? 'bg-white/10 text-zinc-100'
+              : 'text-zinc-400'
           }`}
         >
           <ListTree className="h-4 w-4" />
@@ -109,12 +109,12 @@ export function MobileBottomBar({
         <button
           type="button"
           onClick={() => onSetSheet(activeSheet === 'info' ? 'none' : 'info')}
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
             activeSheet === 'info'
-              ? 'bg-stone-900/8 text-stone-950'
+              ? 'bg-white/10 text-zinc-100'
               : selectedOrganelle
-                ? 'text-amber-800'
-                : 'text-stone-600'
+                ? 'text-[#f29179]'
+                : 'text-zinc-400'
           }`}
         >
           <Info className="h-4 w-4" />
@@ -128,10 +128,10 @@ export function MobileBottomBar({
           onClick={() =>
             onSetSheet(activeSheet === 'controls' ? 'none' : 'controls')
           }
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
             activeSheet === 'controls'
-              ? 'bg-stone-900/8 text-stone-950'
-              : 'text-stone-600'
+              ? 'bg-white/10 text-zinc-100'
+              : 'text-zinc-400'
           }`}
         >
           <SlidersHorizontal className="h-4 w-4" />
@@ -141,8 +141,8 @@ export function MobileBottomBar({
         <button
           type="button"
           onClick={onStartTour}
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${
-            tourActive ? 'bg-amber-800/10 text-amber-900' : 'text-stone-600'
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
+            tourActive ? 'bg-[#e86f52]/18 text-[#f29179]' : 'text-zinc-400'
           }`}
         >
           <Compass className="h-4 w-4" />
@@ -193,16 +193,16 @@ export function MobileControlsSheet({
   onClose,
 }: MobileControlsSheetProps) {
   return (
-    <div className="chrome-bar animate-panel-in flex flex-col gap-4 rounded-t-2xl border-t px-4 pb-5 pt-3">
+    <div className="chrome-bar animate-panel-in flex flex-col gap-4 rounded-t-xl border-t px-4 pb-5 pt-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-stone-900">
+        <span className="text-xs font-semibold text-zinc-100">
           View Controls
         </span>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close controls"
-          className="btn-press cursor-pointer rounded-lg p-1 text-stone-500 hover:bg-stone-900/6"
+          className="btn-press cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-white/10"
         >
           <X className="h-4 w-4" />
         </button>
@@ -210,9 +210,9 @@ export function MobileControlsSheet({
 
       {viewMode === 'layers' && (
         <div className="space-y-3">
-          <label className="flex items-center justify-between gap-3 text-xs font-medium text-stone-800">
+          <label className="flex items-center justify-between gap-3 text-xs font-medium text-zinc-200">
             <span className="flex items-center gap-2">
-              <Scissors className="h-4 w-4 text-stone-500" />
+              <Scissors className="h-4 w-4 text-zinc-400" />
               Cutaway
             </span>
             <div className="flex items-center gap-2.5">
@@ -225,15 +225,15 @@ export function MobileControlsSheet({
                 onChange={(e) => onCutawayChange(parseFloat(e.target.value))}
                 className="studio-slider w-36"
               />
-              <span className="font-mono-tech w-9 text-right text-[11px] text-stone-500">
+              <span className="font-mono-tech w-9 text-right text-[11px] text-zinc-400">
                 {Math.round(cutaway * 100)}%
               </span>
             </div>
           </label>
 
-          <label className="flex items-center justify-between gap-3 text-xs font-medium text-stone-800">
+          <label className="flex items-center justify-between gap-3 text-xs font-medium text-zinc-200">
             <span className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-stone-500" />
+              <Sparkles className="h-4 w-4 text-zinc-400" />
               Explode
             </span>
             <div className="flex items-center gap-2.5">
@@ -246,7 +246,7 @@ export function MobileControlsSheet({
                 onChange={(e) => onExplodeChange(parseFloat(e.target.value))}
                 className="studio-slider w-36"
               />
-              <span className="font-mono-tech w-9 text-right text-[11px] text-stone-500">
+              <span className="font-mono-tech w-9 text-right text-[11px] text-zinc-400">
                 {Math.round(explode * 100)}%
               </span>
             </div>
@@ -258,10 +258,10 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onToggleLiveSim}
-          className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold ${
+          className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-2.5 text-xs font-semibold ${
             liveSim
-              ? 'border-amber-700 bg-amber-700 text-white'
-              : 'border-stone-900/12 bg-white text-stone-800'
+              ? 'border-[#e86f52] bg-[#e86f52] text-white'
+              : 'border-white/10 bg-white/5 text-zinc-200'
           }`}
         >
           <Activity className="h-3.5 w-3.5" />
@@ -271,10 +271,10 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onToggleAutoRotate}
-          className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-medium ${
+          className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-2.5 text-xs font-medium ${
             autoRotate
-              ? 'border-stone-900 bg-stone-900 text-stone-50'
-              : 'border-stone-900/12 bg-white text-stone-700'
+              ? 'border-zinc-100 bg-zinc-100 text-zinc-950'
+              : 'border-white/10 bg-white/5 text-zinc-300'
           }`}
         >
           <RotateCw className="h-3.5 w-3.5" />
@@ -285,10 +285,10 @@ export function MobileControlsSheet({
           <button
             type="button"
             onClick={onToggleLabels}
-            className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-medium ${
+            className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-2.5 text-xs font-medium ${
               showLabels
-                ? 'border-stone-900 bg-stone-900 text-stone-50'
-                : 'border-stone-900/12 bg-white text-stone-700'
+                ? 'border-zinc-100 bg-zinc-100 text-zinc-950'
+                : 'border-white/10 bg-white/5 text-zinc-300'
             }`}
           >
             <Tag className="h-3.5 w-3.5" />
@@ -299,7 +299,7 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onResetView}
-          className="btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-stone-900/12 bg-white py-2.5 text-xs font-medium text-stone-700"
+          className="btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 py-2.5 text-xs font-medium text-zinc-300"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset</span>
@@ -312,7 +312,7 @@ export function MobileControlsSheet({
             type="button"
             onClick={onShowAllLayers}
             disabled={!canAddAll}
-            className="btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-stone-900/12 bg-white py-2 text-xs font-medium text-stone-700 disabled:opacity-40"
+            className="btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 py-2 text-xs font-medium text-zinc-300 disabled:opacity-40"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>Show all layers</span>
@@ -321,7 +321,7 @@ export function MobileControlsSheet({
             type="button"
             onClick={onResetToShell}
             disabled={!canResetShell}
-            className="btn-press cursor-pointer rounded-xl border border-stone-900/12 bg-white py-2 text-xs font-medium text-stone-700 disabled:opacity-40"
+            className="btn-press cursor-pointer rounded-lg border border-white/10 bg-white/5 py-2 text-xs font-medium text-zinc-300 disabled:opacity-40"
           >
             Reset to shell
           </button>
