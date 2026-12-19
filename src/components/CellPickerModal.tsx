@@ -63,8 +63,8 @@ export function CellPickerModal({
                 }}
                 className={`btn-press flex cursor-pointer flex-col items-start rounded-sm border p-3.5 text-left transition-colors ${
                   isActive
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-subtle-hover)]'
+                    ? 'border-[var(--text-primary)] bg-[var(--bg-subtle-hover)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-[var(--text-muted)] hover:bg-[var(--bg-subtle-hover)]'
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-2">
