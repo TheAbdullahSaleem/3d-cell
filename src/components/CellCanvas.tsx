@@ -31,6 +31,7 @@ interface CellCanvasProps {
   focusRequest: FocusRequest;
   onSelect: (id: string | null) => void;
   onHover: (id: string | null) => void;
+  onOpenDetails?: (id: string) => void;
   onSelectSubpart: (id: string | null) => void;
 }
 
@@ -70,10 +71,11 @@ export function CellCanvas({
   focusRequest,
   onSelect,
   onHover,
+  onOpenDetails,
   onSelectSubpart,
 }: CellCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const labelRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const labelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [loadProgress, setLoadProgress] = useState<number | null>(0);
   const [modelError, setModelError] = useState<string | null>(null);
 
@@ -1225,33 +1227,53 @@ export function CellCanvas({
         </button>
       </div>
 
-      {/* Projected 3D labels layer */}
+      {/* Projected 3D labels layer with hover Details option */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {ORGANELLES.map((org) => {
           const isSelected = selectedId === org.id;
           const isHovered = hoveredId === org.id;
           return (
-            <button
+            <div
               key={org.id}
               ref={(el) => {
                 if (el) labelRefs.current.set(org.id, el);
                 else labelRefs.current.delete(org.id);
               }}
-              type="button"
-              onClick={() => onSelect(org.id)}
               onMouseEnter={() => onHover(org.id)}
               onMouseLeave={() => onHover(null)}
               style={{ opacity: 0 }}
-              className={`absolute left-0 top-0 cursor-pointer rounded-md border px-2 py-0.5 text-[11px] font-medium tracking-tight shadow-sm backdrop-blur-md transition-colors duration-150 ${
+              className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                 isSelected
                   ? 'border-stone-900 bg-stone-900 text-stone-50 shadow-md'
                   : isHovered
-                    ? 'border-amber-700/40 bg-amber-50 text-stone-950'
+                    ? 'border-amber-700/50 bg-[#fcfaf6] text-stone-950 shadow-md'
                     : 'border-stone-900/12 bg-[#fcfaf6]/90 text-stone-800 hover:bg-white'
               }`}
             >
-              <span className="whitespace-nowrap">{org.name}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => onSelect(org.id)}
+                className="cursor-pointer px-2 py-0.5 text-[11px] font-medium tracking-tight"
+              >
+                <span className="whitespace-nowrap">{org.name}</span>
+              </button>
+              {isHovered && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(org.id);
+                    onOpenDetails?.(org.id);
+                  }}
+                  className={`cursor-pointer border-l px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                    isSelected
+                      ? 'border-white/20 bg-amber-700 text-white hover:bg-amber-600'
+                      : 'border-stone-900/10 bg-amber-700 text-white hover:bg-amber-800'
+                  }`}
+                >
+                  See details
+                </button>
+              )}
+            </div>
           );
         })}
       </div>

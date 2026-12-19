@@ -15,6 +15,7 @@ interface OrganelleViewerProps {
   organelleId: string;
   selectedSubpartId: string | null;
   onSelectSubpart: (id: string | null) => void;
+  onOpenDetails?: () => void;
   onSwitchOrganelle: (id: string) => void;
 }
 
@@ -25,10 +26,11 @@ export function OrganelleViewer({
   organelleId,
   selectedSubpartId,
   onSelectSubpart,
+  onOpenDetails,
   onSwitchOrganelle,
 }: OrganelleViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const labelRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const labelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [explode, setExplode] = useState(0);
   const [cutaway, setCutaway] = useState(0.55);
   const [showLabels, setShowLabels] = useState(true);
@@ -484,33 +486,53 @@ export function OrganelleViewer({
           </button>
         </div>
 
-        {/* 3D Sub-part Labels */}
+        {/* 3D Sub-part Labels with hover Details option */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {subparts.map((sp) => {
             const isSel = selectedSubpartId === sp.id;
             const isHov = hoveredSubpartId === sp.id;
             return (
-              <button
+              <div
                 key={sp.id}
                 ref={(el) => {
                   if (el) labelRefs.current.set(sp.id, el);
                   else labelRefs.current.delete(sp.id);
                 }}
-                type="button"
-                onClick={() => onSelectSubpart(isSel ? null : sp.id)}
                 onMouseEnter={() => setHoveredSubpartId(sp.id)}
                 onMouseLeave={() => setHoveredSubpartId(null)}
                 style={{ opacity: 0 }}
-                className={`absolute left-0 top-0 cursor-pointer rounded-md border px-2 py-0.5 text-[11px] font-medium tracking-tight shadow-sm backdrop-blur-md transition-colors duration-150 ${
+                className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                   isSel
                     ? 'border-stone-900 bg-stone-900 text-stone-50 shadow-md'
                     : isHov
-                      ? 'border-amber-700/40 bg-amber-50 text-stone-950'
+                      ? 'border-amber-700/50 bg-[#fcfaf6] text-stone-950 shadow-md'
                       : 'border-stone-900/12 bg-[#fcfaf6]/90 text-stone-800 hover:bg-white'
                 }`}
               >
-                <span className="whitespace-nowrap">{sp.name}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectSubpart(isSel ? null : sp.id)}
+                  className="cursor-pointer px-2 py-0.5 text-[11px] font-medium tracking-tight"
+                >
+                  <span className="whitespace-nowrap">{sp.name}</span>
+                </button>
+                {isHov && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectSubpart(sp.id);
+                      onOpenDetails?.();
+                    }}
+                    className={`cursor-pointer border-l px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                      isSel
+                        ? 'border-white/20 bg-amber-700 text-white hover:bg-amber-600'
+                        : 'border-stone-900/10 bg-amber-700 text-white hover:bg-amber-800'
+                    }`}
+                  >
+                    See details
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>

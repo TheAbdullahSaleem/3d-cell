@@ -422,6 +422,9 @@ export function App() {
                     setMobileSheet('info');
                   }
                 }}
+                onOpenDetails={() => {
+                  if (window.innerWidth < 1024) setMobileSheet('info');
+                }}
                 onSwitchOrganelle={(id) => {
                   setInspectedOrganelleId(id);
                   setSelectedId(id);
@@ -444,6 +447,9 @@ export function App() {
                 focusRequest={focusRequest}
                 onSelect={handleSelect}
                 onHover={setHoveredId}
+                onOpenDetails={() => {
+                  if (window.innerWidth < 1024) setMobileSheet('info');
+                }}
                 onSelectSubpart={setSelectedSubpartId}
               />
             )}
