@@ -5,6 +5,9 @@ import type { FocusRequest, ViewMode } from './components/CellCanvas';
 const CellCanvas = lazy(() =>
   import('./components/CellCanvas').then((m) => ({ default: m.CellCanvas }))
 );
+const OrganelleViewer = lazy(() =>
+  import('./components/OrganelleViewer').then((m) => ({ default: m.OrganelleViewer }))
+);
 import { ControlDock } from './components/ControlDock';
 import { InspectorPanel } from './components/InspectorPanel';
 import {
@@ -323,6 +326,19 @@ export function App() {
             <span className="sm:hidden">Layers</span>
             <span className="hidden sm:inline">Dissect Layers</span>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              const target = selectedId ?? 'ribosomes';
+              setSelectedId(target);
+              setInspectedOrganelleId(target);
+              setSelectedSubpartId(null);
+            }}
+            className="btn-press cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-white/70"
+          >
+            <span className="sm:hidden">Organelles</span>
+            <span className="hidden sm:inline">Organelle Lab</span>
+          </button>
         </div>
         )}
 
@@ -387,7 +403,7 @@ export function App() {
           />
         </div>
 
-        {/* Center 3D Viewport */}
+        {/* Center 3D Viewport: Cell Viewer OR Dedicated Organelle Viewer */}
         <main className="relative min-w-0 flex-1">
           <Suspense
             fallback={
@@ -396,23 +412,36 @@ export function App() {
               </div>
             }
           >
-            <CellCanvas
-              viewMode={viewMode}
-              selectedId={selectedId}
-              hoveredId={hoveredId}
-              inspectedOrganelleId={inspectedOrganelleId}
-              selectedSubpartId={selectedSubpartId}
-              hiddenIds={hiddenIds}
-              cutaway={cutaway}
-              explode={explode}
-              showLabels={showLabels}
-              autoRotate={autoRotate}
-              liveSim={liveSim}
-              focusRequest={focusRequest}
-              onSelect={handleSelect}
-              onHover={setHoveredId}
-              onSelectSubpart={setSelectedSubpartId}
-            />
+            {inspectedOrganelleId ? (
+              <OrganelleViewer
+                organelleId={inspectedOrganelleId}
+                selectedSubpartId={selectedSubpartId}
+                onSelectSubpart={setSelectedSubpartId}
+                onSwitchOrganelle={(id) => {
+                  setInspectedOrganelleId(id);
+                  setSelectedId(id);
+                  setSelectedSubpartId(null);
+                }}
+              />
+            ) : (
+              <CellCanvas
+                viewMode={viewMode}
+                selectedId={selectedId}
+                hoveredId={hoveredId}
+                inspectedOrganelleId={null}
+                selectedSubpartId={selectedSubpartId}
+                hiddenIds={hiddenIds}
+                cutaway={cutaway}
+                explode={explode}
+                showLabels={showLabels}
+                autoRotate={autoRotate}
+                liveSim={liveSim}
+                focusRequest={focusRequest}
+                onSelect={handleSelect}
+                onHover={setHoveredId}
+                onSelectSubpart={setSelectedSubpartId}
+              />
+            )}
           </Suspense>
         </main>
 
@@ -535,8 +564,9 @@ export function App() {
         )}
       </div>
 
-      {/* Desktop Unified Bottom Bar */}
-      <ControlDock
+      {/* Desktop Unified Bottom Bar (hidden when OrganelleViewer has its own bar) */}
+      {!inspectedOrganelleId && (
+        <ControlDock
         viewMode={viewMode}
         cutaway={cutaway}
         explode={explode}
@@ -577,6 +607,7 @@ export function App() {
         onShowAllLayers={handleShowAll}
         onResetToShell={handleResetToShell}
       />
+      )}
 
       {/* Mobile Native 4-Tab Bar + Floating Layer Pill */}
       <MobileBottomBar

@@ -6,7 +6,6 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ORGANELLES } from '../data/organelles';
-import { ORGANELLE_SUBPARTS } from '../data/organelleSubparts';
 import type { BuiltCellScene } from '../scene/buildAnimalCell';
 import { createCellSimulation, type CellSimulation } from '../scene/cellSimulation';
 
@@ -370,38 +369,16 @@ export function CellCanvas({
       clone.position.sub(center);
       pivot.scale.setScalar(scale);
 
-      const subparts = ORGANELLE_SUBPARTS[organelleId] ?? [];
-      const meshToSubpart = new Map<string, { id: string; isOuter: boolean }>();
-      for (const sp of subparts) {
-        for (const mn of sp.meshNames) {
-          meshToSubpart.set(mn, { id: sp.id, isOuter: Boolean(sp.isOuterShell) });
-        }
-      }
-
       clone.traverse((child) => {
         child.visible = true;
         if (child instanceof THREE.Mesh && child.material instanceof THREE.Material) {
-          // Walk up ancestors to find matching named subpart node
-          let cur: THREE.Object3D | null = child;
-          let matched: { id: string; isOuter: boolean } | undefined;
-          while (cur && cur !== clone) {
-            if (cur.name && meshToSubpart.has(cur.name)) {
-              matched = meshToSubpart.get(cur.name);
-              break;
-            }
-            cur = cur.parent;
-          }
-          const spId = matched?.id ?? subparts[0]?.id ?? organelleId;
-          const isOuter = matched?.isOuter ?? false;
+          const spId = organelleId;
+          const isOuter = false;
           child.userData.subpartId = spId;
 
           const clonedMat = child.material.clone() as THREE.MeshStandardMaterial;
           clonedMat.clippingPlanes = [];
           const baseOpacity = clonedMat.opacity ?? 1;
-          if (isOuter) {
-            clonedMat.transparent = true;
-            clonedMat.side = THREE.DoubleSide;
-          }
           child.material = clonedMat;
 
           const list = inspectSubpartMats.get(spId) ?? [];
