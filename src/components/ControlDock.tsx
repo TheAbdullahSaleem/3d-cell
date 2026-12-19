@@ -148,6 +148,9 @@ export function ControlDock({
                 aria-label="Cutaway cross-section"
                 className="studio-slider w-16 sm:w-20"
               />
+              <span className="font-mono-tech w-7 text-right text-[11px] text-stone-500">
+                {Math.round(cutaway * 100)}%
+              </span>
             </label>
 
             <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
@@ -163,6 +166,9 @@ export function ControlDock({
                 aria-label="Explode cell layers"
                 className="studio-slider w-16 sm:w-20"
               />
+              <span className="font-mono-tech w-7 text-right text-[11px] text-stone-500">
+                {Math.round(explode * 100)}%
+              </span>
             </label>
 
             <div className="hidden h-4 w-px bg-stone-900/10 sm:block" />

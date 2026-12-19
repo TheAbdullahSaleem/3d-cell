@@ -67,7 +67,7 @@ export function InspectorPanel({
       </div>
 
       {/* Body */}
-      <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5 text-sm">
+      <div className="thin-scroll flex-1 space-y-4 overflow-y-auto px-4 py-3.5 text-sm">
         {/* Interactive Sub-parts Selector */}
         {subparts.length > 0 && (
           <div className="rounded-xl border border-stone-900/10 bg-white/70 p-3">
@@ -117,15 +117,15 @@ export function InspectorPanel({
         {/* Active Sub-part Rich Details OR Parent Organelle Overview */}
         {activeSubpart ? (
           <>
-            <div className="grid grid-cols-2 gap-3 border-b border-stone-900/8 pb-3">
-              <div>
-                <div className="text-[11px] font-medium text-stone-400">Scale</div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="rounded-xl border border-stone-900/8 bg-white/65 px-3 py-2">
+                <div className="text-[10px] font-medium text-stone-400">Scale</div>
                 <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
                   {activeSubpart.scale}
                 </div>
               </div>
-              <div>
-                <div className="text-[11px] font-medium text-stone-400">
+              <div className="rounded-xl border border-stone-900/8 bg-white/65 px-3 py-2">
+                <div className="text-[10px] font-medium text-stone-400">
                   Composition
                 </div>
                 <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
@@ -134,7 +134,7 @@ export function InspectorPanel({
               </div>
             </div>
 
-            <p className="text-[13px] leading-relaxed text-stone-700">
+            <p className="text-[13px] leading-relaxed text-stone-800">
               {activeSubpart.role}
             </p>
 
@@ -151,7 +151,7 @@ export function InspectorPanel({
               <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
                 Primary functions
               </h3>
-              <ul className="space-y-1.5 border-l-2 border-amber-700/25 pl-3">
+              <ul className="space-y-1.5 border-l-2 border-amber-700/30 pl-3">
                 {activeSubpart.functions.map((fn) => (
                   <li key={fn} className="text-xs leading-relaxed text-stone-600">
                     {fn}
@@ -160,21 +160,21 @@ export function InspectorPanel({
               </ul>
             </div>
 
-            <p className="rounded-xl bg-stone-900/[0.04] px-3 py-2 text-xs leading-relaxed text-stone-700">
+            <p className="rounded-xl border-l-2 border-amber-700 bg-amber-900/[0.045] px-3 py-2 text-xs leading-relaxed text-stone-700">
               {activeSubpart.note}
             </p>
           </>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 border-b border-stone-900/8 pb-3">
-              <div>
-                <div className="text-[11px] font-medium text-stone-400">Scale</div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="rounded-xl border border-stone-900/8 bg-white/65 px-3 py-2">
+                <div className="text-[10px] font-medium text-stone-400">Scale</div>
                 <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
                   {organelle.size}
                 </div>
               </div>
-              <div>
-                <div className="text-[11px] font-medium text-stone-400">
+              <div className="rounded-xl border border-stone-900/8 bg-white/65 px-3 py-2">
+                <div className="text-[10px] font-medium text-stone-400">
                   Typical count
                 </div>
                 <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
@@ -183,7 +183,7 @@ export function InspectorPanel({
               </div>
             </div>
 
-            <p className="text-[13px] leading-relaxed text-stone-700">
+            <p className="text-[13px] leading-relaxed text-stone-800">
               {organelle.summary}
             </p>
 
@@ -200,7 +200,7 @@ export function InspectorPanel({
               <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
                 Primary functions
               </h3>
-              <ul className="space-y-1.5 border-l-2 border-amber-700/25 pl-3">
+              <ul className="space-y-1.5 border-l-2 border-amber-700/30 pl-3">
                 {organelle.functions.map((fn) => (
                   <li key={fn} className="text-xs leading-relaxed text-stone-600">
                     {fn}
@@ -209,7 +209,7 @@ export function InspectorPanel({
               </ul>
             </div>
 
-            <p className="rounded-xl bg-stone-900/[0.04] px-3 py-2 text-xs leading-relaxed text-stone-700">
+            <p className="rounded-xl border-l-2 border-amber-700 bg-amber-900/[0.045] px-3 py-2 text-xs leading-relaxed text-stone-700">
               {isInspectingModel
                 ? 'Drag to orbit around this organelle. Use Outer Shell below to adjust membrane transparency.'
                 : organelle.note}

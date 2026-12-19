@@ -81,7 +81,6 @@ export function OrganelleViewer({
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f3f0ea');
 
     const camera = new THREE.PerspectiveCamera(
       42,
@@ -93,8 +92,10 @@ export function OrganelleViewer({
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
+      alpha: true,
       powerPreference: 'high-performance',
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -443,7 +444,7 @@ export function OrganelleViewer({
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#f3f0ea]">
       {/* Organelle Quick-Switcher Strip */}
-      <div className="chrome-bar z-10 flex items-center gap-1 overflow-x-auto border-b px-3 py-1.5">
+      <div className="chrome-bar thin-scroll z-10 flex items-center gap-1 overflow-x-auto border-b px-3 py-2">
         {ORGANELLES.map((org) => {
           const active = org.id === organelleId;
           return (
@@ -464,7 +465,7 @@ export function OrganelleViewer({
       </div>
 
       {/* 3D Sub-part Canvas */}
-      <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={containerRef} className="studio-canvas-bg relative min-h-0 flex-1 overflow-hidden">
         {loadingExt && (
           <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
             <div className="panel-surface flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-stone-700">

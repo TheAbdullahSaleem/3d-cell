@@ -167,7 +167,6 @@ export function CellCanvas({
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f3f0ea');
 
     const camera = new THREE.PerspectiveCamera(
       42,
@@ -179,8 +178,10 @@ export function CellCanvas({
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
+      alpha: true,
       powerPreference: 'high-performance',
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.localClippingEnabled = true;
@@ -1198,7 +1199,7 @@ export function CellCanvas({
   }, []);
 
   return (
-    <div ref={containerRef} className="relative h-full w-full overflow-hidden">
+    <div ref={containerRef} className="studio-canvas-bg relative h-full w-full overflow-hidden">
       {loadProgress !== null && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
           <div className="panel-surface flex w-56 flex-col gap-2 rounded-2xl px-4 py-3 text-xs font-medium text-stone-800">
