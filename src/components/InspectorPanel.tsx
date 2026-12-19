@@ -46,10 +46,14 @@ export function InspectorPanel({
             </button>
           )}
           <div className="text-[11px] font-medium text-amber-800">
-            {isInspectingModel ? '3D Organelle Explorer' : organelle.category}
+            {activeSubpart
+              ? `${organelle.name} · Sub-part`
+              : isInspectingModel
+                ? '3D Organelle Explorer'
+                : organelle.category}
           </div>
           <h2 className="mt-0.5 text-base font-bold tracking-tight text-stone-950">
-            {organelle.name}
+            {activeSubpart ? activeSubpart.name : organelle.name}
           </h2>
         </div>
         <button
@@ -64,16 +68,24 @@ export function InspectorPanel({
 
       {/* Body */}
       <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5 text-sm">
-        {/* Interactive Sub-parts Explorer (shown prominently in 3D Organelle mode, also previewable) */}
+        {/* Interactive Sub-parts Selector */}
         {subparts.length > 0 && (
           <div className="rounded-xl border border-stone-900/10 bg-white/70 p-3">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-xs font-semibold text-stone-900">
                 Sub-parts ({subparts.length})
               </h3>
-              {isInspectingModel && (
+              {activeSubpart ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectSubpart(null)}
+                  className="cursor-pointer text-[11px] font-medium text-amber-800 hover:underline"
+                >
+                  All overview
+                </button>
+              ) : (
                 <span className="text-[11px] text-stone-500">
-                  Tap 3D model or list
+                  {isInspectingModel ? 'Tap 3D model or list' : 'Tap to inspect'}
                 </span>
               )}
             </div>
@@ -99,61 +111,111 @@ export function InspectorPanel({
                 );
               })}
             </div>
-            {activeSubpart && (
-              <div className="mt-2.5 border-t border-stone-900/8 pt-2 text-xs leading-relaxed text-stone-700">
-                <span className="font-semibold text-stone-950">
-                  {activeSubpart.name}:{' '}
-                </span>
-                {activeSubpart.role}
-              </div>
-            )}
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 border-b border-stone-900/8 pb-3">
-          <div>
-            <div className="text-[11px] font-medium text-stone-400">Scale</div>
-            <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
-              {organelle.size}
+        {/* Active Sub-part Rich Details OR Parent Organelle Overview */}
+        {activeSubpart ? (
+          <>
+            <div className="grid grid-cols-2 gap-3 border-b border-stone-900/8 pb-3">
+              <div>
+                <div className="text-[11px] font-medium text-stone-400">Scale</div>
+                <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
+                  {activeSubpart.scale}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] font-medium text-stone-400">
+                  Composition
+                </div>
+                <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
+                  {activeSubpart.composition}
+                </div>
+              </div>
             </div>
-          </div>
-          <div>
-            <div className="text-[11px] font-medium text-stone-400">Typical count</div>
-            <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
-              {organelle.typicalCount}
+
+            <p className="text-[13px] leading-relaxed text-stone-700">
+              {activeSubpart.role}
+            </p>
+
+            <div>
+              <h3 className="mb-1 text-xs font-semibold text-stone-900">
+                Anatomy
+              </h3>
+              <p className="text-xs leading-relaxed text-stone-600">
+                {activeSubpart.structure}
+              </p>
             </div>
-          </div>
-        </div>
 
-        <p className="text-[13px] leading-relaxed text-stone-700">
-          {organelle.summary}
-        </p>
+            <div>
+              <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
+                Primary functions
+              </h3>
+              <ul className="space-y-1.5 border-l-2 border-amber-700/25 pl-3">
+                {activeSubpart.functions.map((fn) => (
+                  <li key={fn} className="text-xs leading-relaxed text-stone-600">
+                    {fn}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-        <div>
-          <h3 className="mb-1 text-xs font-semibold text-stone-900">Anatomy</h3>
-          <p className="text-xs leading-relaxed text-stone-600">
-            {organelle.structure}
-          </p>
-        </div>
+            <p className="rounded-xl bg-stone-900/[0.04] px-3 py-2 text-xs leading-relaxed text-stone-700">
+              {activeSubpart.note}
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3 border-b border-stone-900/8 pb-3">
+              <div>
+                <div className="text-[11px] font-medium text-stone-400">Scale</div>
+                <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
+                  {organelle.size}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] font-medium text-stone-400">
+                  Typical count
+                </div>
+                <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
+                  {organelle.typicalCount}
+                </div>
+              </div>
+            </div>
 
-        <div>
-          <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
-            Primary functions
-          </h3>
-          <ul className="space-y-1.5 border-l-2 border-amber-700/25 pl-3">
-            {organelle.functions.map((fn) => (
-              <li key={fn} className="text-xs leading-relaxed text-stone-600">
-                {fn}
-              </li>
-            ))}
-          </ul>
-        </div>
+            <p className="text-[13px] leading-relaxed text-stone-700">
+              {organelle.summary}
+            </p>
 
-        <p className="rounded-xl bg-stone-900/[0.04] px-3 py-2 text-xs leading-relaxed text-stone-700">
-          {isInspectingModel
-            ? 'Drag to orbit around this organelle. Use Cutaway in Controls to adjust outer membrane transparency.'
-            : organelle.note}
-        </p>
+            <div>
+              <h3 className="mb-1 text-xs font-semibold text-stone-900">
+                Anatomy
+              </h3>
+              <p className="text-xs leading-relaxed text-stone-600">
+                {organelle.structure}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
+                Primary functions
+              </h3>
+              <ul className="space-y-1.5 border-l-2 border-amber-700/25 pl-3">
+                {organelle.functions.map((fn) => (
+                  <li key={fn} className="text-xs leading-relaxed text-stone-600">
+                    {fn}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <p className="rounded-xl bg-stone-900/[0.04] px-3 py-2 text-xs leading-relaxed text-stone-700">
+              {isInspectingModel
+                ? 'Drag to orbit around this organelle. Use Outer Shell below to adjust membrane transparency.'
+                : organelle.note}
+            </p>
+          </>
+        )}
       </div>
 
       {/* Actions */}
