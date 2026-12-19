@@ -166,7 +166,7 @@ export function InspectorPanel({
               className="btn-press flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-700 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-800"
             >
               <Box className="h-3.5 w-3.5" />
-              <span>Explore 3D Organelle Model</span>
+              <span>Open in Organelle Lab</span>
             </button>
             <div className="flex items-center gap-2">
               <button

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Compass, PanelLeft, X } from 'lucide-react';
+import { ArrowLeft, Box, ChevronLeft, ChevronRight, Compass, PanelLeft, X } from 'lucide-react';
 import type { FocusRequest, ViewMode } from './components/CellCanvas';
 
 const CellCanvas = lazy(() =>
@@ -443,6 +443,28 @@ export function App() {
               />
             )}
           </Suspense>
+
+          {/* Quick-open pill when an organelle is selected in Dissect Layers */}
+          {!inspectedOrganelleId && selectedOrganelle && (
+            <div
+              className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 ${
+                liveSim ? 'top-12' : 'top-3'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setInspectedOrganelleId(selectedOrganelle.id);
+                  setSelectedSubpartId(null);
+                  setMobileSheet('none');
+                }}
+                className="panel-surface btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-900 hover:bg-white"
+              >
+                <Box className="h-3.5 w-3.5 text-amber-700" />
+                <span>Open {selectedOrganelle.name} in Organelle Lab</span>
+              </button>
+            </div>
+          )}
         </main>
 
         {/* Desktop Right Inspector */}
