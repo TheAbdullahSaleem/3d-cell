@@ -85,7 +85,9 @@ export function GenericCellCanvas({
       0.1,
       200
     );
-    camera.position.set(1.8, 4.2, 16.5);
+    const defaultCamPos = new THREE.Vector3(0.4, 2.8, 17.8);
+    const defaultTarget = new THREE.Vector3(-1.35, -0.05, 0);
+    camera.position.copy(defaultCamPos);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -104,12 +106,12 @@ export function GenericCellCanvas({
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
 
-    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.75);
+    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.85);
     scene.add(hemi);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(10, 14, 12);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(9, 13, 14);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xffe4b5, 0.55);
+    const rimLight = new THREE.DirectionalLight(0xffe4b5, 0.5);
     rimLight.position.set(-10, -4, -10);
     scene.add(rimLight);
 
@@ -117,15 +119,14 @@ export function GenericCellCanvas({
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 4;
-    controls.maxDistance = 32;
-    controls.target.set(0, 0, 0);
+    controls.maxDistance = 34;
+    controls.target.copy(defaultTarget);
     controls.update();
 
     const built = buildCell();
     builtRef.current = built;
     scene.add(built.root);
 
-    const defaultCamPos = new THREE.Vector3(1.8, 4.2, 16.5);
     const cancelFly = () => {
       flyRef.current.active = false;
     };
@@ -135,7 +136,7 @@ export function GenericCellCanvas({
       if (dir === 'fit') {
         flyRef.current = {
           pos: defaultCamPos.clone(),
-          target: new THREE.Vector3(0, 0, 0),
+          target: defaultTarget.clone(),
           active: true,
         };
         return;
@@ -218,8 +219,8 @@ export function GenericCellCanvas({
       controls.autoRotate = autoRot;
       controls.autoRotateSpeed = 0.85;
 
-      // Apply cutaway transparency to shell materials
-      const shellOpacity = THREE.MathUtils.lerp(0.62, 0.08, cut);
+      // Apply cutaway transparency to vacuole / outer shell materials
+      const shellOpacity = THREE.MathUtils.lerp(0.92, 0.25, cut);
       for (const m of built.shellMaterials) {
         m.opacity = shellOpacity;
       }

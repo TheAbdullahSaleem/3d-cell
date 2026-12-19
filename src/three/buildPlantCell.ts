@@ -30,96 +30,156 @@ function tagTree(obj: THREE.Object3D, id: string) {
   });
 }
 
+function makeRoundedHexShape(w: number, h: number, r: number): THREE.Shape {
+  const s = new THREE.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  s.moveTo(-hw + r, -hh);
+  s.lineTo(hw - r, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  s.lineTo(hw, hh - r);
+  s.quadraticCurveTo(hw, hh, hw - r, hh);
+  s.lineTo(-hw + r, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  s.lineTo(-hw, -hh + r);
+  s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  return s;
+}
+
+/** Rich sculpted cutaway chloroplast with emerald outer bowl, bright stroma face, and stacked grana */
 function makeChloroplast(): THREE.Group {
   const g = new THREE.Group();
 
-  // Translucent green outer lens envelope
-  const outerGeo = new THREE.SphereGeometry(1, 32, 24);
-  outerGeo.scale(1.15, 0.56, 0.72);
-  const outerMat = new THREE.MeshPhysicalMaterial({
-    color: 0x22c55e,
-    roughness: 0.3,
-    metalness: 0.0,
-    transparent: true,
-    opacity: 0.52,
-    transmission: 0.25,
-    thickness: 0.5,
-    clearcoat: 0.5,
-    depthWrite: false,
-  });
-  const outer = new THREE.Mesh(outerGeo, outerMat);
-  g.add(outer);
-
-  // Stacked grana (thylakoid discs) inside the stroma
-  const discGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.055, 16);
-  const discMat = new THREE.MeshStandardMaterial({
+  // Solid outer emerald-green lens (lower/back shell)
+  const shellGeo = new THREE.SphereGeometry(1, 28, 20, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52);
+  shellGeo.scale(1.22, 0.72, 0.74);
+  const shellMat = new THREE.MeshPhysicalMaterial({
     color: 0x15803d,
-    roughness: 0.45,
-    metalness: 0.05,
-    emissive: 0x064e3b,
-    emissiveIntensity: 0.25,
+    roughness: 0.38,
+    metalness: 0.04,
+    clearcoat: 0.55,
+    side: THREE.DoubleSide,
   });
-  const stackPositions: [number, number, number][] = [
-    [-0.55, 0, -0.1],
-    [-0.18, 0.04, 0.15],
-    [0.2, -0.02, -0.12],
-    [0.56, 0.02, 0.08],
-    [0.0, -0.05, -0.25],
+  g.add(new THREE.Mesh(shellGeo, shellMat));
+
+  // Cutaway stroma flat top oval
+  const stromaGeo = new THREE.CircleGeometry(1, 28);
+  stromaGeo.rotateX(-Math.PI / 2);
+  stromaGeo.scale(1.16, 1, 0.7);
+  const stromaMat = new THREE.MeshStandardMaterial({
+    color: 0x4ade80,
+    roughness: 0.58,
+    emissive: 0x14532d,
+    emissiveIntensity: 0.22,
+  });
+  const stroma = new THREE.Mesh(stromaGeo, stromaMat);
+  stroma.position.y = 0.02;
+  g.add(stroma);
+
+  // Dark double-membrane rim ring
+  const rimGeo = new THREE.TorusGeometry(1, 0.055, 10, 32);
+  rimGeo.rotateX(Math.PI / 2);
+  rimGeo.scale(1.18, 1, 0.71);
+  const rim = new THREE.Mesh(
+    rimGeo,
+    new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.4 })
+  );
+  rim.position.y = 0.025;
+  g.add(rim);
+
+  // Stacked grana thylakoid columns sitting cleanly on the stroma surface
+  const discGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.06, 18);
+  const discMat = new THREE.MeshStandardMaterial({
+    color: 0x14532d,
+    roughness: 0.4,
+    emissive: 0x052e16,
+    emissiveIntensity: 0.2,
+  });
+  const stacks: { x: number; z: number; count: number }[] = [
+    { x: -0.62, z: -0.05, count: 4 },
+    { x: -0.18, z: 0.16, count: 5 },
+    { x: 0.24, z: -0.14, count: 4 },
+    { x: 0.62, z: 0.08, count: 3 },
   ];
-  for (const [sx, sy, sz] of stackPositions) {
-    const layers = 4 + Math.abs(Math.round(sx * 2));
-    for (let i = 0; i < layers; i++) {
-      const disc = new THREE.Mesh(discGeo, discMat);
-      disc.position.set(sx, sy + (i - layers / 2) * 0.068, sz);
-      g.add(disc);
+  for (const st of stacks) {
+    for (let i = 0; i < st.count; i++) {
+      const d = new THREE.Mesh(discGeo, discMat);
+      d.position.set(st.x, 0.06 + i * 0.068, st.z);
+      g.add(d);
     }
   }
 
-  // Thin stroma lamellae bridges linking stacks
-  const bridgeMat = new THREE.MeshStandardMaterial({
-    color: 0x16a34a,
-    roughness: 0.5,
-  });
-  const bGeo = new THREE.BoxGeometry(0.38, 0.022, 0.06);
-  for (let i = 0; i < 3; i++) {
-    const b = new THREE.Mesh(bGeo, bridgeMat);
-    b.position.set(-0.36 + i * 0.36, (i % 2 === 0 ? 0.05 : -0.05), 0);
-    b.rotation.y = (i - 1) * 0.35;
-    g.add(b);
-  }
+  // Flat stroma lamellae bridges
+  const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 });
+  const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.07), bridgeMat);
+  b1.position.set(-0.4, 0.15, 0.05);
+  b1.rotation.y = -0.45;
+  g.add(b1);
+  const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.07), bridgeMat);
+  b2.position.set(0.03, 0.18, 0.02);
+  b2.rotation.y = 0.62;
+  g.add(b2);
+  const b3 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.025, 0.07), bridgeMat);
+  b3.position.set(0.44, 0.12, -0.03);
+  b3.rotation.y = -0.5;
+  g.add(b3);
 
   return g;
 }
 
+/** Rich cutaway mitochondrion with deep crimson shell, warm matrix face, and zig-zag cristae */
 function makeMitochondrion(): THREE.Group {
   const g = new THREE.Group();
-  const outerGeo = new THREE.CapsuleGeometry(0.32, 0.85, 16, 24);
-  outerGeo.rotateZ(Math.PI / 2);
+
+  // Lower solid capsule body (cutaway along Y=0)
+  const outerGeo = new THREE.SphereGeometry(1, 28, 20, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
+  outerGeo.scale(1.15, 0.62, 0.58);
   const outerMat = new THREE.MeshPhysicalMaterial({
-    color: 0xef4444,
-    roughness: 0.35,
-    transparent: true,
-    opacity: 0.65,
-    clearcoat: 0.4,
-    depthWrite: false,
+    color: 0xb91c1c,
+    roughness: 0.36,
+    metalness: 0.04,
+    clearcoat: 0.5,
+    side: THREE.DoubleSide,
   });
   g.add(new THREE.Mesh(outerGeo, outerMat));
 
-  // Inner folded cristae ribbon
+  // Warm orange-rose matrix flat cutaway face
+  const matrixGeo = new THREE.CircleGeometry(1, 28);
+  matrixGeo.rotateX(-Math.PI / 2);
+  matrixGeo.scale(1.09, 1, 0.54);
+  const matrix = new THREE.Mesh(
+    matrixGeo,
+    new THREE.MeshStandardMaterial({ color: 0xfca5a5, roughness: 0.55 })
+  );
+  matrix.position.y = 0.015;
+  g.add(matrix);
+
+  // Outer rim collar
+  const rimGeo = new THREE.TorusGeometry(1, 0.055, 10, 32);
+  rimGeo.rotateX(Math.PI / 2);
+  rimGeo.scale(1.12, 1, 0.56);
+  g.add(
+    new THREE.Mesh(rimGeo, new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.42 }))
+  );
+
+  // Crisp zig-zag cristae ridges on the cutaway face
   const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24;
-    const x = (t - 0.5) * 1.1;
-    const z = Math.sin(t * Math.PI * 6) * 0.17;
-    const y = Math.cos(t * Math.PI * 3) * 0.08;
-    pts.push(new THREE.Vector3(x, y, z));
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    pts.push(new THREE.Vector3((t - 0.5) * 1.75, 0.065, i % 2 === 0 ? 0.3 : -0.3));
   }
-  const curve = new THREE.CatmullRomCurve3(pts);
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.25);
   const cristae = new THREE.Mesh(
     new THREE.TubeGeometry(curve, 64, 0.065, 10, false),
-    new THREE.MeshStandardMaterial({ color: 0xfca5a5, roughness: 0.45 })
+    new THREE.MeshStandardMaterial({
+      color: 0xea580c,
+      roughness: 0.4,
+      emissive: 0x7c2d12,
+      emissiveIntensity: 0.2,
+    })
   );
   g.add(cristae);
+
   return g;
 }
 
@@ -129,131 +189,163 @@ export function buildPlantCell(): BuiltGenericCell {
   const basePositions = new Map<string, THREE.Vector3>();
   const shellMaterials: THREE.MeshPhysicalMaterial[] = [];
 
-  // 1. Rigid Cellulose Cell Wall (beveled hollow box with open front cutaway)
+  // 1. Thick Rounded Sculpted Cellulose Cell Wall (open front cutaway tray — NO milky front glass!)
   const wallGroup = registerPart(root, groups, basePositions, 'cell-wall');
+  const outerW = 10.6;
+  const outerH = 7.2;
+  const innerW = 9.45;
+  const innerH = 6.05;
+  const depth = 4.6;
+
+  // Hollow extruded rounded-rectangle frame (gives thick beveled cellulose walls all around)
+  const wallShape = makeRoundedHexShape(outerW, outerH, 1.15);
+  const holePath = makeRoundedHexShape(innerW, innerH, 0.78);
+  wallShape.holes.push(holePath);
+
+  const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.16,
+    bevelSize: 0.14,
+    bevelSegments: 4,
+    curveSegments: 16,
+  });
+  wallGeo.translate(0, 0, -depth / 2 - 0.5);
+
   const wallMat = new THREE.MeshPhysicalMaterial({
-    color: 0x6b8e23,
-    roughness: 0.62,
+    color: 0x5c7c2c,
+    roughness: 0.65,
     metalness: 0.02,
-    transparent: true,
-    opacity: 0.44,
-    side: THREE.DoubleSide,
-    depthWrite: false,
+    clearcoat: 0.18,
   });
-  shellMaterials.push(wallMat);
+  // Solid botanical wall — stays rich and crisp while cutaway controls the back/rim emphasis
+  const wallRimMesh = new THREE.Mesh(wallGeo, wallMat);
+  wallGroup.add(wallRimMesh);
 
-  const wallW = 10.6;
-  const wallH = 7.4;
-  const wallD = 7.2;
-  const t = 0.42;
-
-  const makeWallSlab = (w: number, h: number, d: number, x: number, y: number, z: number) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-    m.position.set(x, y, z);
-    wallGroup.add(m);
-  };
-  // Back, Top, Bottom, Left, Right slabs
-  makeWallSlab(wallW, wallH, t, 0, 0, -wallD / 2);
-  makeWallSlab(wallW, t, wallD, 0, wallH / 2, 0);
-  makeWallSlab(wallW, t, wallD, 0, -wallH / 2, 0);
-  makeWallSlab(t, wallH, wallD, -wallW / 2, 0, 0);
-  makeWallSlab(t, wallH, wallD, wallW / 2, 0, 0);
-
-  // Subtle solid corner framing rails so the rigid plant wall silhouette reads cleanly
-  const railMat = new THREE.MeshStandardMaterial({
-    color: 0x4d7c0f,
-    roughness: 0.55,
+  // Solid back cellulose plate so interior organelles have a rich contrasting stage
+  const backGeo = new THREE.ExtrudeGeometry(makeRoundedHexShape(outerW, outerH, 1.15), {
+    depth: 0.35,
+    bevelEnabled: true,
+    bevelThickness: 0.08,
+    bevelSize: 0.08,
+    bevelSegments: 3,
+    curveSegments: 16,
   });
-  const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(wallW, wallH, wallD));
-  const edgeLines = new THREE.LineSegments(
-    edgeGeo,
-    new THREE.LineBasicMaterial({ color: 0x84cc16, transparent: true, opacity: 0.65 })
-  );
-  wallGroup.add(edgeLines);
+  backGeo.translate(0, 0, -depth / 2 - 0.82);
+  const backWallMat = new THREE.MeshPhysicalMaterial({
+    color: 0x4b6824,
+    roughness: 0.7,
+    metalness: 0.02,
+  });
+  wallGroup.add(new THREE.Mesh(backGeo, backWallMat));
   tagTree(wallGroup, 'cell-wall');
 
-  // 2. Inner Plasma Membrane lining
+  // 2. Inner Plasma Membrane (warm creamy chartreuse lining inside the cell wall tray)
   const memGroup = registerPart(root, groups, basePositions, 'plasma-membrane');
-  const memMat = new THREE.MeshPhysicalMaterial({
-    color: 0xcbd5e1,
-    roughness: 0.32,
-    transparent: true,
-    opacity: 0.22,
-    clearcoat: 0.5,
-    side: THREE.DoubleSide,
-    depthWrite: false,
+  const memShape = makeRoundedHexShape(innerW, innerH, 0.78);
+  const memHole = makeRoundedHexShape(innerW - 0.24, innerH - 0.24, 0.65);
+  memShape.holes.push(memHole);
+  const memGeo = new THREE.ExtrudeGeometry(memShape, {
+    depth: depth - 0.18,
+    bevelEnabled: true,
+    bevelThickness: 0.06,
+    bevelSize: 0.04,
+    bevelSegments: 2,
+    curveSegments: 14,
   });
-  shellMaterials.push(memMat);
-  const memBox = new THREE.Mesh(
-    new THREE.BoxGeometry(wallW - 0.85, wallH - 0.85, wallD - 0.85),
-    memMat
-  );
-  memGroup.add(memBox);
+  memGeo.translate(0, 0, -depth / 2 - 0.42);
+  const memMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd9f99d,
+    roughness: 0.42,
+    clearcoat: 0.35,
+  });
+  memGroup.add(new THREE.Mesh(memGeo, memMat));
+
+  // Soft sage inner cytoplasm floor behind all organelles (high contrast, NO milky front veil)
+  const cytoBackGeo = new THREE.ExtrudeGeometry(makeRoundedHexShape(innerW - 0.16, innerH - 0.16, 0.68), {
+    depth: 0.18,
+    bevelEnabled: false,
+    curveSegments: 14,
+  });
+  cytoBackGeo.translate(0, 0, -depth / 2 - 0.45);
+  const cytoBackMat = new THREE.MeshStandardMaterial({
+    color: 0xdfebd0,
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  memGroup.add(new THREE.Mesh(cytoBackGeo, cytoBackMat));
   tagTree(memGroup, 'plasma-membrane');
 
-  // 3. Plasmodesmata tunnels piercing the left & right cell walls
+  // 3. Plasmodesmata (golden recessed pore rings flush on left & right outer walls)
   const plasmoGroup = registerPart(root, groups, basePositions, 'plasmodesmata');
-  const poreGeo = new THREE.CylinderGeometry(0.18, 0.18, t + 0.3, 14);
-  poreGeo.rotateZ(Math.PI / 2);
-  const poreMat = new THREE.MeshStandardMaterial({
+  const poreOuterGeo = new THREE.TorusGeometry(0.24, 0.07, 10, 18);
+  poreOuterGeo.rotateY(Math.PI / 2);
+  const poreInnerGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.62, 14);
+  poreInnerGeo.rotateZ(Math.PI / 2);
+  const poreRimMat = new THREE.MeshStandardMaterial({
     color: 0xf59e0b,
     roughness: 0.35,
-    emissive: 0x92400e,
-    emissiveIntensity: 0.2,
+    metalness: 0.15,
   });
-  const porePositions: [number, number, number][] = [
-    [wallW / 2, 1.4, -1.2],
-    [wallW / 2, 0.2, 0.3],
-    [wallW / 2, -1.5, 1.2],
-    [-wallW / 2, 1.8, -0.8],
-    [-wallW / 2, -0.4, 1.4],
+  const poreCoreMat = new THREE.MeshStandardMaterial({
+    color: 0x78350f,
+    roughness: 0.7,
+  });
+  const poreCoords: [number, number, number][] = [
+    [outerW / 2 - 0.02, 1.4, -0.4],
+    [outerW / 2 - 0.02, -0.3, 0.2],
+    [outerW / 2 - 0.02, -1.7, -0.8],
+    [-outerW / 2 + 0.02, 1.5, -0.5],
+    [-outerW / 2 + 0.02, -0.9, 0.1],
   ];
-  for (const [px, py, pz] of porePositions) {
-    const pore = new THREE.Mesh(poreGeo, poreMat);
-    pore.position.set(px, py, pz);
-    plasmoGroup.add(pore);
+  for (const [px, py, pz] of poreCoords) {
+    const collar = new THREE.Mesh(poreOuterGeo, poreRimMat);
+    collar.position.set(px + (px > 0 ? 0.12 : -0.12), py, pz);
+    plasmoGroup.add(collar);
+    const core = new THREE.Mesh(poreInnerGeo, poreCoreMat);
+    core.position.set(px + (px > 0 ? -0.12 : 0.12), py, pz);
+    plasmoGroup.add(core);
   }
   tagTree(plasmoGroup, 'plasmodesmata');
 
-  // 4. Large Central Vacuole (translucent glowing aquamarine sac pushed slightly right)
+  // 4. Prominent Turgid Central Vacuole (rich aqua-blue glossy sac dominating right-center)
   const vacGroup = registerPart(root, groups, basePositions, 'central-vacuole');
-  const vacGeo = new THREE.SphereGeometry(1, 40, 32);
+  const vacGeo = new THREE.SphereGeometry(1, 44, 34);
   const vPos = vacGeo.attributes.position;
   for (let i = 0; i < vPos.count; i++) {
     const x = vPos.getX(i);
     const y = vPos.getY(i);
     const z = vPos.getZ(i);
-    const wobble = 1 + 0.06 * Math.sin(x * 3.1 + y * 2.4) * Math.cos(z * 2.8);
-    vPos.setXYZ(i, x * 2.7 * wobble, y * 2.25 * wobble, z * 2.05 * wobble);
+    const wobble = 1 + 0.055 * Math.sin(x * 3.0 + y * 2.2) * Math.cos(z * 2.6);
+    vPos.setXYZ(i, x * 2.45 * wobble, y * 1.95 * wobble, z * 1.5 * wobble);
   }
   vacGeo.computeVertexNormals();
   const vacMat = new THREE.MeshPhysicalMaterial({
-    color: 0x38bdf8,
-    roughness: 0.14,
-    metalness: 0.0,
+    color: 0x0ea5e9,
+    roughness: 0.16,
+    metalness: 0.02,
     transparent: true,
-    opacity: 0.42,
-    transmission: 0.35,
-    thickness: 1.2,
-    clearcoat: 0.85,
-    emissive: 0x0369a1,
-    emissiveIntensity: 0.12,
-    depthWrite: false,
+    opacity: 0.78,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.12,
+    emissive: 0x075985,
+    emissiveIntensity: 0.25,
   });
+  shellMaterials.push(vacMat);
   const vacMesh = new THREE.Mesh(vacGeo, vacMat);
-  vacMesh.position.set(1.3, 0.25, -0.5);
+  vacMesh.position.set(1.35, 0.25, -0.75);
   vacGroup.add(vacMesh);
   tagTree(vacGroup, 'central-vacuole');
 
-  // 5. Chloroplasts (6 detailed translucent green lenses with stacked grana inside)
+  // 5. Sculpted Cutaway Chloroplasts (6 rich emerald bowls with visible grana stacks)
   const chloroGroup = registerPart(root, groups, basePositions, 'chloroplasts');
   const chloroSpecs: { pos: [number, number, number]; rot: [number, number, number]; scale: number }[] = [
-    { pos: [-2.8, 2.2, 1.8], rot: [0.3, 0.5, 0.2], scale: 0.85 },
-    { pos: [3.2, 2.1, -1.6], rot: [-0.2, -0.8, 0.4], scale: 0.8 },
-    { pos: [-1.4, -2.6, -1.9], rot: [0.5, 0.2, -0.3], scale: 0.78 },
-    { pos: [0.8, 2.75, 1.7], rot: [-0.4, 0.7, 0.1], scale: 0.76 },
-    { pos: [4.1, -0.6, 1.5], rot: [0.2, 1.1, 0.6], scale: 0.72 },
-    { pos: [-3.9, 0.9, -1.7], rot: [0.6, -0.4, 0.3], scale: 0.78 },
+    { pos: [-2.6, 2.0, 0.35], rot: [0.85, 0.3, -0.15], scale: 0.72 },
+    { pos: [0.4, 2.25, 0.45], rot: [0.9, -0.2, 0.1], scale: 0.68 },
+    { pos: [3.3, 1.85, 0.25], rot: [0.82, -0.55, 0.2], scale: 0.68 },
+    { pos: [3.65, -0.85, 0.4], rot: [0.75, -0.65, -0.25], scale: 0.65 },
+    { pos: [1.5, -2.25, 0.45], rot: [0.72, 0.25, 0.15], scale: 0.68 },
+    { pos: [-3.5, 0.65, 0.15], rot: [0.85, 0.55, 0.1], scale: 0.62 },
   ];
   for (const spec of chloroSpecs) {
     const c = makeChloroplast();
@@ -264,95 +356,136 @@ export function buildPlantCell(): BuiltGenericCell {
   }
   tagTree(chloroGroup, 'chloroplasts');
 
-  // 6. Nucleus (pushed left by the central vacuole) + nucleolus + pores
+  // 6. Sculpted Cutaway Nucleus (deep indigo-violet envelope + glowing nucleolus inside — NO ER intersection!)
   const nucGroup = registerPart(root, groups, basePositions, 'nucleus');
-  const nucEnv = new THREE.Mesh(
-    new THREE.SphereGeometry(1.38, 36, 28),
-    new THREE.MeshPhysicalMaterial({
-      color: 0x6366f1,
-      roughness: 0.38,
-      transparent: true,
-      opacity: 0.62,
-      clearcoat: 0.5,
-      depthWrite: false,
-    })
-  );
-  nucEnv.position.set(-2.6, -0.9, 0.8);
-  nucGroup.add(nucEnv);
+  const nucCenter = new THREE.Vector3(-2.35, -0.9, 0.05);
 
-  const nucleolus = new THREE.Mesh(
-    new THREE.SphereGeometry(0.48, 24, 20),
+  // Outer nuclear envelope with clean front cutaway opening
+  const nucShellGeo = new THREE.SphereGeometry(1.18, 36, 28, Math.PI * 0.55, Math.PI * 1.45);
+  const nucShellMat = new THREE.MeshPhysicalMaterial({
+    color: 0x4f46e5,
+    roughness: 0.36,
+    metalness: 0.05,
+    clearcoat: 0.5,
+    side: THREE.DoubleSide,
+  });
+  const nucShell = new THREE.Mesh(nucShellGeo, nucShellMat);
+  nucShell.position.copy(nucCenter);
+  nucShell.rotation.set(0.15, -0.35, 0);
+  nucGroup.add(nucShell);
+
+  // Soft indigo inner nucleoplasm (back cavity, radius smaller so nucleolus sits prominently inside)
+  const nucInner = new THREE.Mesh(
+    new THREE.SphereGeometry(1.02, 28, 22, Math.PI * 0.55, Math.PI * 1.45),
     new THREE.MeshStandardMaterial({
-      color: 0x312e81,
-      roughness: 0.5,
-      emissive: 0x1e1b4b,
-      emissiveIntensity: 0.3,
+      color: 0x818cf8,
+      roughness: 0.6,
+      side: THREE.BackSide,
     })
   );
-  nucleolus.position.set(-2.55, -0.88, 0.8);
+  nucInner.position.copy(nucCenter);
+  nucInner.rotation.set(0.15, -0.35, 0);
+  nucGroup.add(nucInner);
+
+  // Prominent glowing dark-indigo nucleolus clearly visible in the cutaway opening
+  const nucleolus = new THREE.Mesh(
+    new THREE.SphereGeometry(0.46, 24, 20),
+    new THREE.MeshStandardMaterial({
+      color: 0x1e1b4b,
+      roughness: 0.32,
+      emissive: 0x3730a3,
+      emissiveIntensity: 0.35,
+    })
+  );
+  nucleolus.position.set(nucCenter.x + 0.05, nucCenter.y + 0.04, nucCenter.z + 0.15);
   nucGroup.add(nucleolus);
 
-  // Nuclear pores
-  const nPoreGeo = new THREE.TorusGeometry(0.11, 0.032, 8, 14);
-  const nPoreMat = new THREE.MeshStandardMaterial({ color: 0xa5b4fc, roughness: 0.4 });
-  for (let i = 0; i < 16; i++) {
-    const phi = Math.acos(1 - (2 * (i + 0.5)) / 16);
+  // Nuclear pore rings dotted cleanly on the visible outer shell
+  const nPoreGeo = new THREE.TorusGeometry(0.09, 0.028, 8, 14);
+  const nPoreMat = new THREE.MeshStandardMaterial({ color: 0xa5b4fc, roughness: 0.35 });
+  for (let i = 0; i < 14; i++) {
+    const phi = Math.acos(1 - (2 * (i + 0.5)) / 14);
     const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-    const p = new THREE.Mesh(nPoreGeo, nPoreMat);
     const dir = new THREE.Vector3(
       Math.sin(phi) * Math.cos(theta),
       Math.cos(phi),
       Math.sin(phi) * Math.sin(theta)
     );
-    p.position.copy(dir.clone().multiplyScalar(1.37)).add(nucEnv.position);
-    p.lookAt(dir.clone().multiplyScalar(3).add(nucEnv.position));
+    if (dir.z > 0.45 && dir.x > -0.1) continue; // keep cutaway window clean
+    const p = new THREE.Mesh(nPoreGeo, nPoreMat);
+    p.position.copy(dir.clone().multiplyScalar(1.19)).add(nucCenter);
+    p.lookAt(dir.clone().multiplyScalar(3).add(nucCenter));
     nucGroup.add(p);
   }
   tagTree(nucGroup, 'nucleus');
 
-  // 7. Rough ER (folded membrane ribbons wrapping the left side of the nucleus)
+  // 7. Rough ER (sculpted wavy purple cisternae strictly wrapping the LEFT/BACK side of the nucleus — ZERO clipping!)
   const erGroup = registerPart(root, groups, basePositions, 'rough-er');
   const erMat = new THREE.MeshPhysicalMaterial({
-    color: 0xa855f7,
+    color: 0x9333ea,
     roughness: 0.42,
     clearcoat: 0.3,
   });
-  for (let i = 0; i < 4; i++) {
-    const arc = new THREE.Mesh(
-      new THREE.TorusGeometry(1.62 + i * 0.22, 0.11, 12, 32, Math.PI * 0.95),
-      erMat
-    );
-    arc.position.set(-2.6, -0.9, 0.8);
-    arc.rotation.set(0.2 * i - 0.3, Math.PI * 0.55, Math.PI * 0.55 + i * 0.15);
+  const erDotGeo = new THREE.SphereGeometry(0.048, 8, 6);
+  const erDotMat = new THREE.MeshStandardMaterial({ color: 0x3b0764, roughness: 0.6 });
+  for (let i = 0; i < 3; i++) {
+    const rad = 1.48 + i * 0.25;
+    const arcGeo = new THREE.TorusGeometry(rad, 0.095, 10, 28, Math.PI * 0.68);
+    const arc = new THREE.Mesh(arcGeo, erMat);
+    arc.position.set(nucCenter.x - 0.12, nucCenter.y, nucCenter.z - 0.15);
+    arc.rotation.set(0.18 * (i - 1), -0.25, Math.PI * 0.68);
     erGroup.add(arc);
+
+    // Studded ribosomes along the ER ridge
+    for (let j = 0; j < 7; j++) {
+      const ang = (j / 6) * Math.PI * 0.64;
+      const dot = new THREE.Mesh(erDotGeo, erDotMat);
+      dot.position.set(Math.cos(ang) * (rad + 0.09), Math.sin(ang) * (rad + 0.09), 0.06);
+      arc.add(dot);
+    }
   }
   tagTree(erGroup, 'rough-er');
 
-  // 8. Golgi Apparatus (dictyosomes stacked curved sacs)
+  // 8. Sculpted Golgi Apparatus (curved kidney cisternae + budding secretory vesicles)
   const golgiGroup = registerPart(root, groups, basePositions, 'golgi');
+  const golgiCenter = new THREE.Vector3(-0.75, -2.15, 0.55);
   const golgiMat = new THREE.MeshPhysicalMaterial({
     color: 0xf59e0b,
-    roughness: 0.38,
-    clearcoat: 0.4,
+    roughness: 0.36,
+    clearcoat: 0.45,
   });
   for (let i = 0; i < 5; i++) {
+    const r = 0.58 - Math.abs(i - 2) * 0.07;
     const sac = new THREE.Mesh(
-      new THREE.TorusGeometry(0.65 - Math.abs(i - 2) * 0.1, 0.085, 10, 24, Math.PI * 0.85),
+      new THREE.TorusGeometry(r, 0.078, 12, 26, Math.PI * 0.85),
       golgiMat
     );
-    sac.position.set(-1.1, -2.55 + i * 0.18, 2.0);
-    sac.rotation.set(Math.PI * 0.38, 0.2, 0.4);
+    sac.position.set(golgiCenter.x, golgiCenter.y + (i - 2) * 0.19, golgiCenter.z - i * 0.04);
+    sac.rotation.set(0.7, 0.15, Math.PI * 0.08);
     golgiGroup.add(sac);
+  }
+  // Budding golden vesicles around trans face
+  const vesGeo = new THREE.SphereGeometry(0.1, 14, 12);
+  const vesMat = new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, roughness: 0.3, clearcoat: 0.6 });
+  const vesOffsets: [number, number, number][] = [
+    [0.65, 0.28, 0.22],
+    [0.52, -0.32, 0.35],
+    [-0.6, 0.3, 0.18],
+    [0.18, 0.58, 0.15],
+  ];
+  for (const [vx, vy, vz] of vesOffsets) {
+    const v = new THREE.Mesh(vesGeo, vesMat);
+    v.position.set(golgiCenter.x + vx, golgiCenter.y + vy, golgiCenter.z + vz);
+    golgiGroup.add(v);
   }
   tagTree(golgiGroup, 'golgi');
 
-  // 9. Mitochondria (4 detailed capsules with internal cristae)
+  // 9. Sculpted Cutaway Mitochondria (3 bold crimson-terracotta with visible cristae)
   const mitoGroup = registerPart(root, groups, basePositions, 'mitochondria');
   const mitoSpecs: { pos: [number, number, number]; rot: [number, number, number]; scale: number }[] = [
-    { pos: [2.9, -2.2, 2.0], rot: [0.3, 0.6, 0.2], scale: 0.72 },
-    { pos: [-0.8, 1.9, -2.2], rot: [-0.4, 0.3, 0.5], scale: 0.65 },
-    { pos: [4.0, -1.8, -1.6], rot: [0.5, -0.5, -0.2], scale: 0.65 },
-    { pos: [-3.6, -2.4, 1.4], rot: [0.1, 0.9, 0.4], scale: 0.6 },
+    { pos: [3.2, -2.1, 0.55], rot: [0.88, -0.25, 0.3], scale: 0.72 },
+    { pos: [-1.15, 2.25, 0.2], rot: [0.85, 0.35, -0.25], scale: 0.62 },
+    { pos: [-3.55, -2.35, 0.35], rot: [0.82, 0.45, 0.2], scale: 0.58 },
   ];
   for (const spec of mitoSpecs) {
     const m = makeMitochondrion();
@@ -363,61 +496,57 @@ export function buildPlantCell(): BuiltGenericCell {
   }
   tagTree(mitoGroup, 'mitochondria');
 
-  // 10. Peroxisomes (compact teal spheres)
+  // 10. Peroxisomes (cleanly spaced teal spheres with subtle inner core)
   const peroxGroup = registerPart(root, groups, basePositions, 'peroxisomes');
-  const peroxGeo = new THREE.SphereGeometry(0.28, 20, 16);
-  const peroxMat = new THREE.MeshPhysicalMaterial({
-    color: 0x14b8a6,
-    roughness: 0.35,
-    clearcoat: 0.45,
+  const peroxOuterGeo = new THREE.SphereGeometry(0.24, 20, 16);
+  const peroxOuterMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0d9488,
+    roughness: 0.28,
+    clearcoat: 0.6,
   });
-  const peroxPos: [number, number, number][] = [
-    [3.6, 1.5, 1.8],
-    [-1.9, 1.2, 2.3],
-    [1.8, -2.4, -1.8],
-    [3.9, 0.4, -2.1],
+  const peroxCoords: [number, number, number][] = [
+    [2.35, 1.95, 0.5],
+    [-1.4, 0.95, 0.55],
+    [3.85, 0.55, 0.45],
+    [0.35, -2.35, 0.65],
   ];
-  for (const [px, py, pz] of peroxPos) {
-    const p = new THREE.Mesh(peroxGeo, peroxMat);
+  for (const [px, py, pz] of peroxCoords) {
+    const p = new THREE.Mesh(peroxOuterGeo, peroxOuterMat);
     p.position.set(px, py, pz);
     peroxGroup.add(p);
   }
   tagTree(peroxGroup, 'peroxisomes');
 
-  // 11. Ribosomes (scattered tiny magenta beads)
+  // 11. Ribosomes (neatly placed outside the central vacuole in the peripheral cytoplasm)
   const riboGroup = registerPart(root, groups, basePositions, 'ribosomes');
-  const riboGeo = new THREE.SphereGeometry(0.08, 10, 8);
-  const riboMat = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.5 });
-  const riboInst = new THREE.InstancedMesh(riboGeo, riboMat, 48);
+  const riboGeo = new THREE.SphereGeometry(0.068, 10, 8);
+  const riboMat = new THREE.MeshStandardMaterial({ color: 0xbe185d, roughness: 0.45 });
+  const riboCoords: [number, number, number][] = [
+    [-3.8, 1.65, 0.2], [-3.3, 1.45, 0.35], [-1.9, 1.75, 0.25], [-0.4, 2.35, 0.15],
+    [1.4, 2.3, 0.2], [2.75, 2.45, 0.15], [4.1, 1.4, 0.25], [4.2, -0.1, 0.3],
+    [4.05, -1.55, 0.25], [2.5, -2.4, 0.3], [0.9, -2.55, 0.25], [-2.1, -2.45, 0.35],
+    [-4.1, -1.45, 0.3], [-4.25, -0.25, 0.25], [-1.35, 0.35, 0.5], [-3.9, 0.2, 0.35],
+    [-0.25, 1.55, 0.55], [2.95, 1.2, 0.45],
+  ];
+  const riboInst = new THREE.InstancedMesh(riboGeo, riboMat, riboCoords.length);
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < 48; i++) {
-    const a = i * 2.39996;
-    const r = 1.8 + (i % 7) * 0.42;
-    const x = Math.cos(a) * r;
-    const y = Math.sin(i * 1.37) * 2.7;
-    const z = Math.sin(a) * 2.3;
-    dummy.position.set(
-      THREE.MathUtils.clamp(x, -4.4, 4.4),
-      THREE.MathUtils.clamp(y, -2.9, 2.9),
-      THREE.MathUtils.clamp(z, -2.4, 2.4)
-    );
-    dummy.scale.setScalar(0.85 + (i % 4) * 0.14);
+  riboCoords.forEach(([x, y, z], i) => {
+    dummy.position.set(x, y, z);
+    dummy.scale.setScalar(0.85 + (i % 3) * 0.15);
     dummy.updateMatrix();
     riboInst.setMatrixAt(i, dummy.matrix);
-  }
+  });
   riboInst.instanceMatrix.needsUpdate = true;
   riboGroup.add(riboInst);
   tagTree(riboGroup, 'ribosomes');
 
   const animate = (elapsed: number) => {
-    // Gentle cytoplasmic turgor breathing & floating motion on small organelles
-    chloroGroup.position.y = basePositions.get('chloroplasts')!.y + Math.sin(elapsed * 0.5) * 0.04;
-    mitoGroup.position.y = basePositions.get('mitochondria')!.y + Math.sin(elapsed * 0.7 + 1.2) * 0.035;
-    peroxGroup.position.y = basePositions.get('peroxisomes')!.y + Math.sin(elapsed * 0.9 + 2.4) * 0.04;
+    chloroGroup.position.y = basePositions.get('chloroplasts')!.y + Math.sin(elapsed * 0.55) * 0.035;
+    mitoGroup.position.y = basePositions.get('mitochondria')!.y + Math.sin(elapsed * 0.72 + 1.1) * 0.03;
+    peroxGroup.position.y = basePositions.get('peroxisomes')!.y + Math.sin(elapsed * 0.9 + 2.2) * 0.035;
   };
 
   const dispose = () => {
-    railMat.dispose();
     root.traverse((obj) => {
       if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {
         obj.geometry?.dispose();
