@@ -28,7 +28,7 @@ interface ControlDockProps {
 }
 
 export function ControlDock({
-  viewMode,
+  viewMode: _viewMode,
   cutaway,
   explode,
   showLabels,
@@ -86,63 +86,59 @@ export function ControlDock({
             </button>
           </div>
 
-          {viewMode === 'layers' && (
-            <div className="mb-3 space-y-2.5 border-b border-[var(--border-subtle)] pb-3">
-              <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
-                <span>Cutaway</span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={cutaway}
-                    onChange={(e) => onCutawayChange(parseFloat(e.target.value))}
-                    aria-label="Cutaway cross-section"
-                    className="studio-slider w-24"
-                  />
-                  <span className="font-mono-tech w-8 text-right text-[11px] text-[var(--text-secondary)]">
-                    {Math.round(cutaway * 100)}%
-                  </span>
-                </div>
-              </label>
+          <div className="mb-3 space-y-2.5 border-b border-[var(--border-subtle)] pb-3">
+            <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
+              <span>Cutaway</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={cutaway}
+                  onChange={(e) => onCutawayChange(parseFloat(e.target.value))}
+                  aria-label="Cutaway cross-section"
+                  className="studio-slider w-24"
+                />
+                <span className="font-mono-tech w-8 text-right text-[11px] text-[var(--text-secondary)]">
+                  {Math.round(cutaway * 100)}%
+                </span>
+              </div>
+            </label>
 
-              <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
-                <span>Explode</span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={explode}
-                    onChange={(e) => onExplodeChange(parseFloat(e.target.value))}
-                    aria-label="Explode cell layers"
-                    className="studio-slider w-24"
-                  />
-                  <span className="font-mono-tech w-8 text-right text-[11px] text-[var(--text-secondary)]">
-                    {Math.round(explode * 100)}%
-                  </span>
-                </div>
-              </label>
-            </div>
-          )}
+            <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
+              <span>Explode</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={explode}
+                  onChange={(e) => onExplodeChange(parseFloat(e.target.value))}
+                  aria-label="Explode cell layers"
+                  className="studio-slider w-24"
+                />
+                <span className="font-mono-tech w-8 text-right text-[11px] text-[var(--text-secondary)]">
+                  {Math.round(explode * 100)}%
+                </span>
+              </div>
+            </label>
+          </div>
 
           <div className="grid grid-cols-2 gap-1.5">
-            {viewMode === 'layers' && (
-              <button
-                type="button"
-                onClick={onToggleLabels}
-                aria-pressed={showLabels}
-                className={`btn-press flex cursor-pointer items-center justify-center rounded-sm border py-1.5 text-xs font-semibold ${
-                  showLabels
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <span>All Labels</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onToggleLabels}
+              aria-pressed={showLabels}
+              className={`btn-press flex cursor-pointer items-center justify-center rounded-sm border py-1.5 text-xs font-semibold ${
+                showLabels
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <span>All Labels</span>
+            </button>
 
             <button
               type="button"
@@ -157,140 +153,109 @@ export function ControlDock({
               <span>Auto-Orbit</span>
             </button>
 
-            {viewMode === 'layers' && (
-              <>
-                <button
-                  type="button"
-                  onClick={onShowAllLayers}
-                  disabled={!nextOrganelleName}
-                  className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
-                >
-                  Show all 14
-                </button>
-                <button
-                  type="button"
-                  onClick={onResetToShell}
-                  disabled={!canRemoveLast}
-                  className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
-                >
-                  Shell only
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={onShowAllLayers}
+              disabled={!nextOrganelleName}
+              className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
+            >
+              Show all
+            </button>
+            <button
+              type="button"
+              onClick={onResetToShell}
+              disabled={!canRemoveLast}
+              className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
+            >
+              Shell only
+            </button>
           </div>
         </div>
       )}
 
-      {/* Compact Floating Bottom Dock */}
+      {/* Unified Floating Bottom Dock (matches across both 3D Specimen & Dissect Layers) */}
       <div className="panel-surface flex items-center gap-1.5 rounded-md px-2 py-1.5">
-        {viewMode === 'layers' ? (
-          <>
-            <span className="font-mono-tech px-2 text-[11px] font-medium text-[var(--text-secondary)]">
-              {visibleLayerCount}/{totalLayerCount}
-            </span>
-            <button
-              type="button"
-              onClick={onRemoveLastLayer}
-              disabled={!canRemoveLast}
-              aria-label="Remove last organelle"
-              className="btn-press cursor-pointer rounded-sm p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-35"
-            >
-              <Minus className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onAddNextLayer}
-              disabled={!nextOrganelleName}
-              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--btn-solid-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)] disabled:opacity-40"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="max-w-[170px] truncate">
-                {nextOrganelleName ? `Add ${nextOrganelleName}` : 'All added'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onToggleAutoBuild}
-              aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
-              className={`btn-press flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
-                autoBuild
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {autoBuild ? (
-                <Pause className="h-3.5 w-3.5" />
-              ) : (
-                <Play className="h-3.5 w-3.5" />
-              )}
-              <span>{autoBuild ? 'Pause' : 'Auto'}</span>
-            </button>
+        <span className="font-mono-tech px-2 text-[11px] font-medium text-[var(--text-secondary)]">
+          {visibleLayerCount}/{totalLayerCount}
+        </span>
+        <button
+          type="button"
+          onClick={onRemoveLastLayer}
+          disabled={!canRemoveLast}
+          aria-label="Remove last organelle"
+          className="btn-press cursor-pointer rounded-sm p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-35"
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={onAddNextLayer}
+          disabled={!nextOrganelleName}
+          className="btn-press flex cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--btn-solid-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)] disabled:opacity-40"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          <span className="max-w-[170px] truncate">
+            {nextOrganelleName ? `Add ${nextOrganelleName}` : 'All added'}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggleAutoBuild}
+          aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
+          className={`btn-press flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
+            autoBuild
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          {autoBuild ? (
+            <Pause className="h-3.5 w-3.5" />
+          ) : (
+            <Play className="h-3.5 w-3.5" />
+          )}
+          <span>{autoBuild ? 'Pause' : 'Auto'}</span>
+        </button>
 
-            <div className="mx-0.5 h-4 w-px bg-[var(--border-subtle)]" />
+        <div className="mx-0.5 h-4 w-px bg-[var(--border-subtle)]" />
 
-            <button
-              type="button"
-              onClick={onToggleLiveSim}
-              aria-pressed={liveSim}
-              className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
-                liveSim
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <span>Live Sim</span>
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={onToggleLabels}
-              aria-pressed={showLabels}
-              className={`btn-press flex cursor-pointer items-center rounded-sm px-3 py-1.5 text-xs font-semibold ${
-                showLabels
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <span>Labels</span>
-            </button>
-            <button
-              type="button"
-              onClick={onToggleAutoRotate}
-              aria-pressed={autoRotate}
-              className={`btn-press flex cursor-pointer items-center rounded-sm px-3 py-1.5 text-xs font-semibold ${
-                autoRotate
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <span>Auto-Orbit</span>
-            </button>
-            <button
-              type="button"
-              onClick={onResetView}
-              className="btn-press flex cursor-pointer items-center rounded-sm px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
-            >
-              <span>Reset</span>
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          onClick={onToggleLabels}
+          aria-pressed={showLabels}
+          className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
+            showLabels
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <span>Labels</span>
+        </button>
 
-        {viewMode === 'layers' && (
-          <button
-            type="button"
-            onClick={() => setAdjustOpen((v) => !v)}
-            aria-expanded={adjustOpen}
-            className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
-              adjustOpen
-                ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <span>Adjust</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onToggleLiveSim}
+          aria-pressed={liveSim}
+          className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
+            liveSim
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <span>Live Sim</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setAdjustOpen((v) => !v)}
+          aria-expanded={adjustOpen}
+          className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
+            adjustOpen
+              ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <span>Adjust</span>
+        </button>
       </div>
     </div>
   );
