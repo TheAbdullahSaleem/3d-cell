@@ -16,12 +16,16 @@ import {
   type MobileSheet,
 } from './components/MobileShell';
 import { OrganelleSidebar } from './components/OrganelleSidebar';
+import { CellPickerModal } from './components/CellPickerModal';
+import { CELL_TYPE_MAP, type CellTypeId } from './data/cellTypes';
 import { ORGANELLES, ORGANELLE_MAP } from './data/organelles';
 
 const SHELL_IDS = new Set(['plasma-membrane', 'cytoplasm']);
 const BUILD_ORDER = ORGANELLES.filter((o) => !SHELL_IDS.has(o.id)).map((o) => o.id);
 
 export function App() {
+  const [cellType, setCellType] = useState<CellTypeId>('animal');
+  const [cellPickerOpen, setCellPickerOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('model');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -50,6 +54,8 @@ export function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('cell-theme', theme);
   }, [theme]);
+
+  const activeCell = CELL_TYPE_MAP.get(cellType) ?? CELL_TYPE_MAP.get('animal')!;
 
   const selectedOrganelle = useMemo(
     () => (selectedId ? ORGANELLE_MAP.get(selectedId) ?? null : null),
@@ -266,13 +272,21 @@ export function App() {
             />
             <div className="flex items-baseline gap-1.5">
               <h1 className="text-xs font-bold tracking-tight text-[var(--text-primary)] sm:text-sm">
-                Animal Cell
+                {activeCell.name}
               </h1>
               <span className="font-mono-tech hidden text-[10px] text-[var(--text-secondary)] sm:inline">
-                ~20 &mu;m
+                {activeCell.scale}
               </span>
             </div>
           </div>
+          <div className="h-4 w-px bg-[var(--border-subtle)]" />
+          <button
+            type="button"
+            onClick={() => setCellPickerOpen(true)}
+            className="btn-press cursor-pointer rounded-[3px] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
+          >
+            Choose Cell
+          </button>
         </div>
 
         {/* Mode Switch or Back to Cell when inspecting an organelle */}
@@ -402,7 +416,7 @@ export function App() {
       {/* Main Workspace (full-bleed viewport) */}
       <div className="relative flex min-h-0 flex-1">
         {/* Desktop Floating Left Rail */}
-        {!inspectedOrganelleId && (
+        {cellType === 'animal' && !inspectedOrganelleId && (
           <div className="pointer-events-none absolute bottom-20 left-4 top-16 z-20 hidden lg:flex">
             <div className="pointer-events-auto flex max-h-full">
               <OrganelleSidebar
@@ -421,6 +435,49 @@ export function App() {
 
         {/* Center 3D Viewport: Cell Viewer OR Dedicated Organelle Viewer */}
         <main className="relative h-full w-full min-w-0 flex-1">
+          {cellType !== 'animal' ? (
+            <div className="studio-canvas-bg flex h-full w-full items-center justify-center p-6">
+              <div className="panel-surface flex max-w-md flex-col items-start gap-3 rounded-md p-6">
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-[var(--text-primary)]">
+                    {activeCell.name}
+                  </span>
+                  <span className="font-mono-tech rounded-[3px] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-text)]">
+                    Coming next
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {activeCell.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeCell.highlights.map((h) => (
+                    <span
+                      key={h}
+                      className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
+                    >
+                      {h}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCellType('animal')}
+                    className="btn-press cursor-pointer rounded-sm bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+                  >
+                    Back to Animal Cell
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCellPickerOpen(true)}
+                    className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
+                  >
+                    Choose Cell
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
           <Suspense
               fallback={
                 <div className="flex h-full w-full items-center justify-center text-xs font-medium text-[var(--text-secondary)]">
@@ -488,9 +545,10 @@ export function App() {
               />
             )}
           </Suspense>
+          )}
 
           {/* Quick-open pill when an organelle is selected in Dissect Layers */}
-          {!inspectedOrganelleId && selectedOrganelle && (
+          {cellType === 'animal' && !inspectedOrganelleId && selectedOrganelle && (
             <div
               className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 ${
                 liveSim ? 'top-26' : 'top-16'
@@ -512,7 +570,7 @@ export function App() {
         </main>
 
         {/* Desktop Floating Right Inspector */}
-        {selectedOrganelle && (
+        {cellType === 'animal' && selectedOrganelle && (
           <div className="pointer-events-none absolute bottom-36 right-4 top-16 z-20 hidden lg:flex">
             <div className="pointer-events-auto flex max-h-full">
               <InspectorPanel
@@ -632,7 +690,7 @@ export function App() {
       </div>
 
       {/* Desktop Unified Bottom Bar (hidden when OrganelleViewer has its own bar) */}
-      {!inspectedOrganelleId && (
+      {cellType === 'animal' && !inspectedOrganelleId && (
         <ControlDock
         viewMode={viewMode}
         cutaway={cutaway}
@@ -700,6 +758,19 @@ export function App() {
           setAutoBuild((v) => !v);
         }}
         onStartTour={startTour}
+      />
+      <CellPickerModal
+        open={cellPickerOpen}
+        activeCellId={cellType}
+        onSelect={(nextId) => {
+          setCellType(nextId);
+          setInspectedOrganelleId(null);
+          setSelectedSubpartId(null);
+          setSelectedId(null);
+          setTourIndex(null);
+          setMobileSheet('none');
+        }}
+        onClose={() => setCellPickerOpen(false)}
       />
     </div>
   );
