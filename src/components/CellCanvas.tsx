@@ -569,35 +569,51 @@ export function CellCanvas({
             layersState = 'loaded';
 
             // Upgrade mitochondria in Dissect Layers with realistic Grab3D CC0 cutaway model
+            // placed at the exact non-overlapping slot positions & sizes from animal-multi.glb
             gltfLoader.load('/models/mitochondria.glb', (mitoGltf) => {
               if (disposed) return;
               realisticMitoTemplate = mitoGltf.scene;
               const mitoGroup = layerGroups.get('mitochondria');
               if (mitoGroup) {
-                while (mitoGroup.children.length > 0) {
-                  mitoGroup.remove(mitoGroup.children[0]);
-                }
                 const mBox = new THREE.Box3().setFromObject(realisticMitoTemplate);
                 const mSize = mBox.getSize(new THREE.Vector3());
                 const mCenter = mBox.getCenter(new THREE.Vector3());
-                const mScale = 2.05 / (Math.max(mSize.x, mSize.y, mSize.z) || 1);
+                const mitoRawMax = Math.max(mSize.x, mSize.y, mSize.z) || 1;
 
-                const placements: { pos: [number, number, number]; rot: [number, number, number] }[] = [
-                  { pos: [-2.6, -1.0, 1.5], rot: [0.35, 0.55, 0.25] },
-                  { pos: [2.4, 1.5, 1.6], rot: [-0.3, -0.45, -0.4] },
-                  { pos: [-1.4, -2.5, -1.8], rot: [0.6, 0.3, -0.6] },
-                ];
+                const slotTransforms: {
+                  pos: THREE.Vector3;
+                  quat: THREE.Quaternion;
+                  targetSize: number;
+                }[] = [];
+
+                const inner = mitoGroup.children[0];
+                const slotNodes = inner && inner.children.length > 0 ? inner.children : mitoGroup.children;
+                mitoGroup.updateMatrixWorld(true);
+                for (const slot of slotNodes) {
+                  const sBox = new THREE.Box3().setFromObject(slot);
+                  const sSize = sBox.getSize(new THREE.Vector3());
+                  const sCenter = sBox.getCenter(new THREE.Vector3());
+                  const sQuat = new THREE.Quaternion();
+                  slot.getWorldQuaternion(sQuat);
+                  const targetSize = Math.min(Math.max(sSize.x, sSize.y, sSize.z) || 1.3, 1.55);
+                  slotTransforms.push({ pos: sCenter, quat: sQuat, targetSize });
+                }
+
+                while (mitoGroup.children.length > 0) {
+                  mitoGroup.remove(mitoGroup.children[0]);
+                }
 
                 const instanceHolder = new THREE.Group();
                 const mats: THREE.MeshStandardMaterial[] = [];
-                for (const p of placements) {
+                for (const slot of slotTransforms) {
                   const instWrap = new THREE.Group();
                   const inst = realisticMitoTemplate.clone(true);
+                  const mScale = slot.targetSize / mitoRawMax;
                   inst.scale.setScalar(mScale);
                   inst.position.copy(mCenter).multiplyScalar(-mScale);
                   instWrap.add(inst);
-                  instWrap.position.set(...p.pos);
-                  instWrap.rotation.set(...p.rot);
+                  instWrap.position.copy(slot.pos);
+                  instWrap.quaternion.copy(slot.quat);
                   instWrap.traverse((ch) => {
                     ch.userData.organelleId = 'mitochondria';
                     if (ch instanceof THREE.Mesh && ch.material instanceof THREE.MeshStandardMaterial) {
@@ -609,7 +625,9 @@ export function CellCanvas({
                 }
                 mitoGroup.add(instanceHolder);
                 cachedMaterials.set('mitochondria', mats);
-                dynamicAnchorsRef.current.set('mitochondria', new THREE.Vector3(...placements[0].pos));
+                if (slotTransforms.length > 0) {
+                  dynamicAnchorsRef.current.set('mitochondria', slotTransforms[0].pos.clone());
+                }
 
                 if (stateRef.current.inspectedOrganelleId === 'mitochondria') {
                   buildInspectModel('mitochondria');
