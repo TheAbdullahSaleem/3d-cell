@@ -446,14 +446,14 @@ export function OrganelleViewer({
       {/* Compact Floating Organelle Switcher */}
       <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3">
         <label className="panel-surface pointer-events-auto flex items-center gap-2 rounded-xl px-3.5 py-1.5 shadow-sm">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Organelle
           </span>
           <select
             value={organelleId}
             onChange={(e) => onSwitchOrganelle(e.target.value)}
             aria-label="Switch organelle in Organelle Lab"
-            className="cursor-pointer bg-transparent pr-1 text-xs font-semibold text-zinc-100 focus:outline-none [&>option]:bg-[#161820] [&>option]:text-zinc-100"
+            className="cursor-pointer bg-transparent pr-1 text-xs font-semibold text-[var(--text-primary)] focus:outline-none [&>option]:bg-[var(--bg-page)] [&>option]:text-[var(--text-primary)]"
           >
             {ORGANELLES.map((org) => (
               <option key={org.id} value={org.id}>
@@ -468,8 +468,8 @@ export function OrganelleViewer({
       <div ref={containerRef} className="relative h-full w-full overflow-hidden">
         {loadingExt && (
           <div className="pointer-events-none absolute inset-x-0 top-27 z-10 flex justify-center">
-            <div className="panel-surface flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium text-zinc-200">
-              <span className="h-3 w-3 animate-spin rounded-full border-2 border-zinc-700 border-t-[#e86f52]" />
+            <div className="panel-surface flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)]">
+              <span className="h-3 w-3 animate-spin rounded-full border-2 border-[var(--border-panel)] border-t-yellow-400" />
               <span>Loading high-detail organelle model...</span>
             </div>
           </div>
@@ -481,7 +481,7 @@ export function OrganelleViewer({
             type="button"
             onClick={() => zoomActionRef.current?.('in')}
             aria-label="Zoom in"
-            className="btn-press cursor-pointer border-b border-white/10 p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
+            className="btn-press cursor-pointer border-b border-[var(--border-subtle)] p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -489,7 +489,7 @@ export function OrganelleViewer({
             type="button"
             onClick={() => zoomActionRef.current?.('out')}
             aria-label="Zoom out"
-            className="btn-press cursor-pointer border-b border-white/10 p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
+            className="btn-press cursor-pointer border-b border-[var(--border-subtle)] p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -497,7 +497,7 @@ export function OrganelleViewer({
             type="button"
             onClick={() => zoomActionRef.current?.('fit')}
             aria-label="Zoom to fit organelle"
-            className="btn-press cursor-pointer p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
+            className="btn-press cursor-pointer p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
           >
             <Maximize2 className="h-3.5 w-3.5" />
           </button>
@@ -520,10 +520,10 @@ export function OrganelleViewer({
                 style={{ opacity: 0 }}
                 className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                   isSel
-                    ? 'border-[#e86f52] bg-[#e86f52] text-white shadow-md'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-md'
                     : isHov
-                      ? 'border-[#e86f52]/60 bg-[#181b23]/95 text-zinc-100 shadow-md'
-                      : 'border-white/15 bg-[#14161d]/85 text-zinc-200 hover:bg-[#1b1e28]'
+                      ? 'border-[var(--accent-border)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-md'
+                      : 'border-[var(--border-panel)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:bg-[var(--bg-chrome)]'
                 }`}
               >
                 <button
@@ -542,8 +542,8 @@ export function OrganelleViewer({
                     }}
                     className={`cursor-pointer border-l px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                       isSel
-                        ? 'border-white/25 bg-zinc-950/90 text-white hover:bg-zinc-900'
-                        : 'border-white/12 bg-[#e86f52] text-white hover:bg-[#d65c3f]'
+                        ? 'border-black/15 bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]'
                     }`}
                   >
                     See details
@@ -559,8 +559,8 @@ export function OrganelleViewer({
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center lg:bottom-4">
         <div className="panel-surface pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-xl px-3.5 py-2">
           <div className="flex flex-wrap items-center gap-3.5">
-            <label className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-              <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
+            <label className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+              <Sparkles className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span>Explode</span>
               <input
                 type="range"
@@ -574,8 +574,8 @@ export function OrganelleViewer({
               />
             </label>
 
-            <label className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-              <Scissors className="h-3.5 w-3.5 text-zinc-400" />
+            <label className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+              <Scissors className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span>Shell</span>
               <input
                 type="range"
@@ -590,16 +590,16 @@ export function OrganelleViewer({
             </label>
           </div>
 
-          <div className="hidden h-4 w-px bg-white/12 sm:block" />
+          <div className="hidden h-4 w-px bg-[var(--border-subtle)] sm:block" />
 
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setShowLabels((v) => !v)}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                 showLabels
-                  ? 'bg-[#e86f52] text-white'
-                  : 'text-zinc-300 hover:bg-white/10'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Tag className="h-3.5 w-3.5" />
@@ -608,10 +608,10 @@ export function OrganelleViewer({
             <button
               type="button"
               onClick={() => setAutoRotate((v) => !v)}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                 autoRotate
-                  ? 'bg-[#e86f52] text-white'
-                  : 'text-zinc-300 hover:bg-white/10'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
               <RotateCw className="h-3.5 w-3.5" />
@@ -626,7 +626,7 @@ export function OrganelleViewer({
                 onSelectSubpart(null);
                 zoomActionRef.current?.('fit');
               }}
-              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10"
+              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>

@@ -7,6 +7,69 @@
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
+  :root,
+  [data-theme='dark'] {
+    --bg-page: #0c0e13;
+    --bg-spot-1: #202431;
+    --bg-spot-2: #141720;
+    --bg-spot-3: #0b0d12;
+    --bg-panel: rgba(18, 20, 27, 0.88);
+    --bg-chrome: rgba(18, 20, 27, 0.92);
+    --bg-subtle: rgba(255, 255, 255, 0.06);
+    --bg-subtle-hover: rgba(255, 255, 255, 0.12);
+    --bg-input: rgba(255, 255, 255, 0.06);
+    --border-panel: rgba(255, 255, 255, 0.1);
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.3), 0 18px 42px -12px rgba(0, 0, 0, 0.58);
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --btn-solid-bg: #f4f4f5;
+    --btn-solid-text: #09090b;
+    --btn-solid-hover: #ffffff;
+    --accent: #facc15;
+    --accent-hover: #fde047;
+    --accent-ink: #09090b;
+    --accent-text: #facc15;
+    --accent-soft: rgba(250, 204, 21, 0.14);
+    --accent-border: rgba(250, 204, 21, 0.45);
+    --slider-track: rgba(255, 255, 255, 0.16);
+    --slider-ring: #141720;
+    --scroll-thumb: rgba(255, 255, 255, 0.16);
+    --scroll-thumb-hover: rgba(255, 255, 255, 0.3);
+  }
+
+  [data-theme='light'] {
+    --bg-page: #f3f4f6;
+    --bg-spot-1: #ffffff;
+    --bg-spot-2: #f1f3f6;
+    --bg-spot-3: #e2e5ec;
+    --bg-panel: rgba(255, 255, 255, 0.9);
+    --bg-chrome: rgba(255, 255, 255, 0.94);
+    --bg-subtle: rgba(9, 9, 11, 0.05);
+    --bg-subtle-hover: rgba(9, 9, 11, 0.09);
+    --bg-input: rgba(9, 9, 11, 0.04);
+    --border-panel: rgba(9, 9, 11, 0.1);
+    --border-subtle: rgba(9, 9, 11, 0.08);
+    --shadow-panel: 0 1px 3px rgba(9, 9, 11, 0.05), 0 14px 34px -10px rgba(9, 9, 11, 0.12);
+    --text-primary: #09090b;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+    --btn-solid-bg: #18181b;
+    --btn-solid-text: #fafafa;
+    --btn-solid-hover: #27272a;
+    --accent: #facc15;
+    --accent-hover: #eab308;
+    --accent-ink: #09090b;
+    --accent-text: #18181b;
+    --accent-soft: rgba(250, 204, 21, 0.24);
+    --accent-border: rgba(234, 179, 8, 0.7);
+    --slider-track: rgba(9, 9, 11, 0.14);
+    --slider-ring: #ffffff;
+    --scroll-thumb: rgba(9, 9, 11, 0.15);
+    --scroll-thumb-hover: rgba(9, 9, 11, 0.28);
+  }
+
   html,
   body,
   #root {
@@ -14,8 +77,8 @@
     margin: 0;
     font-family: var(--font-sans);
     overflow: hidden;
-    background: #0e1015;
-    color: #f4f4f5;
+    background: var(--bg-page);
+    color: var(--text-primary);
   }
 }
 
@@ -23,31 +86,29 @@
   font-family: var(--font-mono);
 }
 
-/* Deep obsidian studio spotlight behind the 3D specimen */
+/* Studio spotlight behind the 3D specimen (adapts to Light/Dark) */
 .studio-canvas-bg {
   background: radial-gradient(
     circle at 50% 45%,
-    #232734 0%,
-    #151821 54%,
-    #0b0d12 100%
+    var(--bg-spot-1) 0%,
+    var(--bg-spot-2) 54%,
+    var(--bg-spot-3) 100%
   );
 }
 
 .chrome-bar {
-  background: rgba(20, 22, 29, 0.88);
+  background: var(--bg-chrome);
   backdrop-filter: blur(22px) saturate(1.2);
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  border-color: rgba(255, 255, 255, 0.09);
+  border-color: var(--border-subtle);
 }
 
 .panel-surface {
-  background: rgba(20, 22, 29, 0.86);
+  background: var(--bg-panel);
   backdrop-filter: blur(22px) saturate(1.2);
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.28),
-    0 18px 42px -12px rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--border-panel);
+  box-shadow: var(--shadow-panel);
 }
 
 .btn-press {
@@ -89,12 +150,12 @@
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--scroll-thumb);
   border-radius: 999px;
 }
 
 .thin-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--scroll-thumb-hover);
 }
 
 input[type='range'].studio-slider {
@@ -102,7 +163,7 @@ input[type='range'].studio-slider {
   appearance: none;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--slider-track);
   outline: none;
 }
 
@@ -112,9 +173,9 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 4px;
-  background: #e86f52;
-  border: 2px solid #14161d;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  background: var(--accent);
+  border: 2px solid var(--slider-ring);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
   cursor: pointer;
   transition: transform 140ms var(--ease-out);
 }

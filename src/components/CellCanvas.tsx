@@ -1202,16 +1202,16 @@ export function CellCanvas({
     <div ref={containerRef} className="studio-canvas-bg relative h-full w-full overflow-hidden">
       {loadProgress !== null && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <div className="panel-surface flex w-56 flex-col gap-2 rounded-xl px-4 py-3 text-xs font-medium text-zinc-200">
+          <div className="panel-surface flex w-56 flex-col gap-2 rounded-xl px-4 py-3 text-xs font-medium text-[var(--text-primary)]">
             <div className="flex items-center justify-between">
               <span>Loading 3D cell</span>
-              <span className="font-mono-tech text-[11px] text-zinc-400">
+              <span className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
                 {loadProgress}%
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
               <div
-                className="h-full rounded-full bg-[#e86f52] transition-all duration-150"
+                className="h-full rounded-full bg-[var(--accent)] transition-all duration-150"
                 style={{ width: `${loadProgress}%` }}
               />
             </div>
@@ -1221,7 +1221,7 @@ export function CellCanvas({
 
       {modelError && (
         <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center">
-          <div className="panel-surface rounded-lg px-3.5 py-2 text-xs text-[#f29179]">
+          <div className="panel-surface rounded-lg px-3.5 py-2 text-xs text-[var(--accent-text)]">
             {modelError}
           </div>
         </div>
@@ -1229,9 +1229,9 @@ export function CellCanvas({
 
       {viewMode === 'layers' && liveSim && (
         <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3">
-          <div className="panel-surface flex flex-wrap items-center gap-3 rounded-lg px-3.5 py-1.5 text-[11px] font-medium text-zinc-300">
+          <div className="panel-surface flex flex-wrap items-center gap-3 rounded-lg px-3.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              <span className="h-2 w-2 rounded-full bg-yellow-400" />
               mRNA Export
             </span>
             <span className="flex items-center gap-1.5">
@@ -1253,7 +1253,7 @@ export function CellCanvas({
           onClick={() => zoomActionRef.current?.('in')}
           aria-label="Zoom in"
           title="Zoom in (or scroll / double-click anywhere)"
-          className="btn-press cursor-pointer border-b border-white/10 p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
+          className="btn-press cursor-pointer border-b border-[var(--border-subtle)] p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -1262,7 +1262,7 @@ export function CellCanvas({
           onClick={() => zoomActionRef.current?.('out')}
           aria-label="Zoom out"
           title="Zoom out"
-          className="btn-press cursor-pointer border-b border-white/10 p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
+          className="btn-press cursor-pointer border-b border-[var(--border-subtle)] p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -1271,7 +1271,7 @@ export function CellCanvas({
           onClick={() => zoomActionRef.current?.('fit')}
           aria-label="Zoom to fit cell"
           title="Zoom to fit"
-          className="btn-press cursor-pointer p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
+          className="btn-press cursor-pointer p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
         >
           <Maximize2 className="h-3.5 w-3.5" />
         </button>
@@ -1294,10 +1294,10 @@ export function CellCanvas({
               style={{ opacity: 0 }}
               className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                 isSelected
-                  ? 'border-[#e86f52] bg-[#e86f52] text-white shadow-md'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-md'
                   : isHovered
-                    ? 'border-[#e86f52]/60 bg-[#181b23]/95 text-zinc-100 shadow-md'
-                    : 'border-white/15 bg-[#14161d]/85 text-zinc-200 hover:bg-[#1b1e28]'
+                    ? 'border-[var(--accent-border)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-md'
+                    : 'border-[var(--border-panel)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:bg-[var(--bg-chrome)]'
               }`}
             >
               <button
@@ -1316,8 +1316,8 @@ export function CellCanvas({
                   }}
                   className={`cursor-pointer border-l px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                     isSelected
-                      ? 'border-white/25 bg-zinc-950/90 text-white hover:bg-zinc-900'
-                      : 'border-white/12 bg-[#e86f52] text-white hover:bg-[#d65c3f]'
+                      ? 'border-black/15 bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]'
                   }`}
                 >
                   See details
