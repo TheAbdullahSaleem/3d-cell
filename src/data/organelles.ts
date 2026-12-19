@@ -17,6 +17,7 @@ export interface OrganelleInfo {
   functions: string[];
   note: string;
   anchor: [number, number, number];
+  specimenAnchor?: [number, number, number];
   cameraOffset: [number, number, number];
   explodeOffset: [number, number, number];
 }

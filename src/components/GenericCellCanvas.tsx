@@ -356,10 +356,12 @@ export function GenericCellCanvas({
           el.style.pointerEvents = 'none';
           continue;
         }
+        const anchorPos =
+          showSpecimen && org.specimenAnchor ? org.specimenAnchor : org.anchor;
         tmpVec.set(
-          org.anchor[0] + org.explodeOffset[0] * exp,
-          org.anchor[1] + org.explodeOffset[1] * exp,
-          org.anchor[2] + org.explodeOffset[2] * exp
+          anchorPos[0] + (showSpecimen ? 0 : org.explodeOffset[0] * exp),
+          anchorPos[1] + (showSpecimen ? 0 : org.explodeOffset[1] * exp),
+          anchorPos[2] + (showSpecimen ? 0 : org.explodeOffset[2] * exp)
         );
         tmpVec.project(camera);
         if (tmpVec.z > 1) {
@@ -411,10 +413,15 @@ export function GenericCellCanvas({
     }
     const org = organelles.find((o) => o.id === focusRequest.organelleId);
     if (!org) return;
-    const target = new THREE.Vector3(...org.anchor);
-    const pos = new THREE.Vector3(...org.cameraOffset);
+    const targetCoords =
+      viewMode === 'model' && org.specimenAnchor ? org.specimenAnchor : org.anchor;
+    const target = new THREE.Vector3(...targetCoords);
+    const pos =
+      viewMode === 'model' && org.specimenAnchor
+        ? new THREE.Vector3(targetCoords[0] + 0.5, targetCoords[1] + 0.8, 9.5)
+        : new THREE.Vector3(...org.cameraOffset);
     flyRef.current = { pos, target, active: true };
-  }, [focusRequest, organelles]);
+  }, [focusRequest, organelles, viewMode]);
 
   return (
     <div ref={containerRef} className="studio-canvas-bg relative h-full w-full overflow-hidden">
