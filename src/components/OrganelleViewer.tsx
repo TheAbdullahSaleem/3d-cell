@@ -17,6 +17,7 @@ interface OrganelleViewerProps {
   onSelectSubpart: (id: string | null) => void;
   onOpenDetails?: () => void;
   onSwitchOrganelle: (id: string) => void;
+  onZoomExitToCell?: () => void;
 }
 
 const DEFAULT_POS = new THREE.Vector3(4.6, 3.0, 7.6);
@@ -28,6 +29,7 @@ export function OrganelleViewer({
   onSelectSubpart,
   onOpenDetails,
   onSwitchOrganelle,
+  onZoomExitToCell,
 }: OrganelleViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -59,8 +61,8 @@ export function OrganelleViewer({
     autoRotate,
   };
 
-  const callbacksRef = useRef({ onSelectSubpart });
-  callbacksRef.current = { onSelectSubpart };
+  const callbacksRef = useRef({ onSelectSubpart, onZoomExitToCell });
+  callbacksRef.current = { onSelectSubpart, onZoomExitToCell };
 
   const needsRenderRef = useRef(true);
   const zoomActionRef = useRef<((mode: 'in' | 'out' | 'fit') => void) | null>(null);
@@ -300,6 +302,8 @@ export function OrganelleViewer({
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
 
+    const mountTime = performance.now();
+    let zoomExitTriggered = false;
     let animId = 0;
     let currentExplode = stateRef.current.explode;
     let prevSel: string | null = null;
@@ -364,6 +368,18 @@ export function OrganelleViewer({
         ) {
           cameraGoal.active = false;
         }
+      }
+
+      // Seamless zoom-out transition: zooming far out returns to the full cell view
+      if (
+        !zoomExitTriggered &&
+        !cameraGoal.active &&
+        performance.now() - mountTime > 1200 &&
+        camera.position.distanceTo(controls.target) > 14.5 &&
+        callbacksRef.current.onZoomExitToCell
+      ) {
+        zoomExitTriggered = true;
+        callbacksRef.current.onZoomExitToCell();
       }
 
       if (!needsRenderRef.current) return;

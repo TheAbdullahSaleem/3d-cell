@@ -432,6 +432,10 @@ export function App() {
                   setSelectedId(id);
                   setSelectedSubpartId(null);
                 }}
+                onZoomExitToCell={() => {
+                  setInspectedOrganelleId(null);
+                  setSelectedSubpartId(null);
+                }}
               />
             ) : (
               <CellCanvas
@@ -451,6 +455,18 @@ export function App() {
                 onHover={setHoveredId}
                 onOpenDetails={() => {
                   if (window.innerWidth < 1024) setMobileSheet('info');
+                }}
+                onZoomEnterOrganelle={(id) => {
+                  setSelectedId(id);
+                  setInspectedOrganelleId(id);
+                  setSelectedSubpartId(null);
+                  setViewMode('layers');
+                  setHiddenIds((prev) => {
+                    if (!prev.has(id)) return prev;
+                    const next = new Set(prev);
+                    next.delete(id);
+                    return next;
+                  });
                 }}
                 onSelectSubpart={setSelectedSubpartId}
               />

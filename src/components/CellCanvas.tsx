@@ -32,6 +32,7 @@ interface CellCanvasProps {
   onSelect: (id: string | null) => void;
   onHover: (id: string | null) => void;
   onOpenDetails?: (id: string) => void;
+  onZoomEnterOrganelle?: (id: string) => void;
   onSelectSubpart: (id: string | null) => void;
 }
 
@@ -72,6 +73,7 @@ export function CellCanvas({
   onSelect,
   onHover,
   onOpenDetails,
+  onZoomEnterOrganelle,
   onSelectSubpart,
 }: CellCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -106,8 +108,8 @@ export function CellCanvas({
     liveSim,
   };
 
-  const callbacksRef = useRef({ onSelect, onHover, onSelectSubpart });
-  callbacksRef.current = { onSelect, onHover, onSelectSubpart };
+  const callbacksRef = useRef({ onSelect, onHover, onOpenDetails, onZoomEnterOrganelle, onSelectSubpart });
+  callbacksRef.current = { onSelect, onHover, onOpenDetails, onZoomEnterOrganelle, onSelectSubpart };
 
   const dynamicAnchorsRef = useRef<Map<string, THREE.Vector3>>(new Map());
   const dynamicExplodeRef = useRef<Map<string, THREE.Vector3>>(new Map());
@@ -911,6 +913,8 @@ export function CellCanvas({
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
+    const mountTime = performance.now();
+    let zoomTriggered = false;
     let animId = 0;
     let currentExplode = stateRef.current.explode;
     let prevSelectedId: string | null = null;
@@ -1071,6 +1075,51 @@ export function CellCanvas({
           controls.target.distanceTo(cameraGoalRef.current.target) < 0.05
         ) {
           cameraGoalRef.current.active = false;
+        }
+      }
+
+      // Seamless zoom-in transition: zooming closely onto an organelle opens it alone in Organelle Lab
+      const camDist = camera.position.distanceTo(controls.target);
+      if (
+        !zoomTriggered &&
+        !isInspecting &&
+        !cameraGoalRef.current.active &&
+        performance.now() - mountTime > 1200 &&
+        camDist < 3.0 &&
+        callbacksRef.current.onZoomEnterOrganelle
+      ) {
+        let targetOrgId: string | null =
+          sel && sel !== 'plasma-membrane' && sel !== 'cytoplasm' ? sel : null;
+
+        if (!targetOrgId && layersLoaded) {
+          pointer.set(0, 0);
+          raycaster.setFromCamera(pointer, camera);
+          const visibleRoots = Array.from(getActiveGroups().values()).filter((g) => g.visible);
+          const hits = raycaster.intersectObjects(visibleRoots, true);
+          for (const h of hits) {
+            const id = h.object.userData.organelleId as string | undefined;
+            if (id && id !== 'plasma-membrane' && id !== 'cytoplasm') {
+              targetOrgId = id;
+              break;
+            }
+          }
+        }
+
+        if (!targetOrgId) {
+          let bestDist = 3.2;
+          for (const [id, anchor] of dynamicAnchorsRef.current) {
+            if (id === 'plasma-membrane' || id === 'cytoplasm' || hid.has(id)) continue;
+            const d = anchor.distanceTo(controls.target);
+            if (d < bestDist) {
+              bestDist = d;
+              targetOrgId = id;
+            }
+          }
+        }
+
+        if (targetOrgId) {
+          zoomTriggered = true;
+          callbacksRef.current.onZoomEnterOrganelle(targetOrgId);
         }
       }
 
