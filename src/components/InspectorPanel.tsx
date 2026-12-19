@@ -1,0 +1,216 @@
+import { ArrowLeft, Box, Crosshair, Eye, Layers, X } from 'lucide-react';
+import type { OrganelleInfo } from '../data/organelles';
+import { ORGANELLE_SUBPARTS } from '../data/organelleSubparts';
+
+interface InspectorPanelProps {
+  organelle: OrganelleInfo;
+  isIsolated: boolean;
+  isInspectingModel: boolean;
+  selectedSubpartId: string | null;
+  onFocus: () => void;
+  onToggleIsolate: () => void;
+  onExploreModel: () => void;
+  onExitExploreModel: () => void;
+  onSelectSubpart: (id: string | null) => void;
+  onClose: () => void;
+}
+
+export function InspectorPanel({
+  organelle,
+  isIsolated,
+  isInspectingModel,
+  selectedSubpartId,
+  onFocus,
+  onToggleIsolate,
+  onExploreModel,
+  onExitExploreModel,
+  onSelectSubpart,
+  onClose,
+}: InspectorPanelProps) {
+  const subparts = ORGANELLE_SUBPARTS[organelle.id] ?? [];
+  const activeSubpart = subparts.find((s) => s.id === selectedSubpartId) ?? null;
+
+  return (
+    <aside className="chrome-bar animate-panel-in flex max-h-[58vh] w-full flex-col overflow-hidden rounded-t-2xl border-t lg:h-full lg:max-h-none lg:w-88 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3 border-b border-stone-900/8 px-4 py-3">
+        <div className="min-w-0">
+          {isInspectingModel && (
+            <button
+              type="button"
+              onClick={onExitExploreModel}
+              className="btn-press mb-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md bg-stone-900/6 px-2 py-0.5 text-[11px] font-semibold text-stone-800 hover:bg-stone-900/12"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              <span>Back to Cell</span>
+            </button>
+          )}
+          <div className="text-[11px] font-medium text-amber-800">
+            {isInspectingModel ? '3D Organelle Explorer' : organelle.category}
+          </div>
+          <h2 className="mt-0.5 text-base font-bold tracking-tight text-stone-950">
+            {organelle.name}
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={isInspectingModel ? onExitExploreModel : onClose}
+          aria-label={isInspectingModel ? 'Back to cell' : 'Close inspector'}
+          className="btn-press cursor-pointer rounded-lg p-1.5 text-stone-400 hover:bg-stone-900/6 hover:text-stone-900"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Body */}
+      <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5 text-sm">
+        {/* Interactive Sub-parts Explorer (shown prominently in 3D Organelle mode, also previewable) */}
+        {subparts.length > 0 && (
+          <div className="rounded-xl border border-stone-900/10 bg-white/70 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-xs font-semibold text-stone-900">
+                Sub-parts ({subparts.length})
+              </h3>
+              {isInspectingModel && (
+                <span className="text-[11px] text-stone-500">
+                  Tap 3D model or list
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {subparts.map((sp) => {
+                const active = sp.id === selectedSubpartId;
+                return (
+                  <button
+                    key={sp.id}
+                    type="button"
+                    onClick={() => {
+                      if (!isInspectingModel) onExploreModel();
+                      onSelectSubpart(active ? null : sp.id);
+                    }}
+                    className={`btn-press cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                      active
+                        ? 'border-stone-900 bg-stone-900 text-stone-50'
+                        : 'border-stone-900/12 bg-white text-stone-700 hover:border-amber-700/40 hover:text-stone-950'
+                    }`}
+                  >
+                    {sp.name}
+                  </button>
+                );
+              })}
+            </div>
+            {activeSubpart && (
+              <div className="mt-2.5 border-t border-stone-900/8 pt-2 text-xs leading-relaxed text-stone-700">
+                <span className="font-semibold text-stone-950">
+                  {activeSubpart.name}:{' '}
+                </span>
+                {activeSubpart.role}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-3 border-b border-stone-900/8 pb-3">
+          <div>
+            <div className="text-[11px] font-medium text-stone-400">Scale</div>
+            <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
+              {organelle.size}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] font-medium text-stone-400">Typical count</div>
+            <div className="font-mono-tech mt-0.5 text-xs font-medium text-stone-900">
+              {organelle.typicalCount}
+            </div>
+          </div>
+        </div>
+
+        <p className="text-[13px] leading-relaxed text-stone-700">
+          {organelle.summary}
+        </p>
+
+        <div>
+          <h3 className="mb-1 text-xs font-semibold text-stone-900">Anatomy</h3>
+          <p className="text-xs leading-relaxed text-stone-600">
+            {organelle.structure}
+          </p>
+        </div>
+
+        <div>
+          <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
+            Primary functions
+          </h3>
+          <ul className="space-y-1.5 border-l-2 border-amber-700/25 pl-3">
+            {organelle.functions.map((fn) => (
+              <li key={fn} className="text-xs leading-relaxed text-stone-600">
+                {fn}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="rounded-xl bg-stone-900/[0.04] px-3 py-2 text-xs leading-relaxed text-stone-700">
+          {isInspectingModel
+            ? 'Drag to orbit around this organelle. Use Cutaway in Controls to adjust outer membrane transparency.'
+            : organelle.note}
+        </p>
+      </div>
+
+      {/* Actions */}
+      <div className="flex flex-col gap-2 border-t border-stone-900/8 px-4 py-2.5">
+        {!isInspectingModel ? (
+          <>
+            <button
+              type="button"
+              onClick={onExploreModel}
+              className="btn-press flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-700 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-800"
+            >
+              <Box className="h-3.5 w-3.5" />
+              <span>Explore 3D Organelle Model</span>
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onFocus}
+                className="btn-press flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-stone-50 hover:bg-stone-800"
+              >
+                <Crosshair className="h-3.5 w-3.5" />
+                <span>Focus</span>
+              </button>
+              <button
+                type="button"
+                onClick={onToggleIsolate}
+                className={`btn-press flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                  isIsolated
+                    ? 'border-amber-800 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                    : 'border-stone-900/12 bg-white text-stone-700 hover:bg-stone-50'
+                }`}
+              >
+                {isIsolated ? (
+                  <>
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>Show all</span>
+                  </>
+                ) : (
+                  <>
+                    <Layers className="h-3.5 w-3.5" />
+                    <span>Isolate</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={onExitExploreModel}
+            className="btn-press flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-stone-50 hover:bg-stone-800"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Full Cell</span>
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}
