@@ -245,6 +245,21 @@ export function OrganelleViewer({
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(currentBuilt.root.children, true);
       if (hits.length === 0) return null;
+
+      // Prefer internal sub-parts over translucent outer shells when Outer Shell slider > 0.1
+      const outerIds = new Set(
+        (ORGANELLE_SUBPARTS[stateRef.current.organelleId] ?? [])
+          .filter((s) => s.isOuterShell)
+          .map((s) => s.id)
+      );
+
+      if (stateRef.current.cutaway > 0.1) {
+        for (const hit of hits) {
+          const spId = hit.object.userData.subpartId as string | undefined;
+          if (spId && !outerIds.has(spId)) return spId;
+        }
+      }
+
       for (const hit of hits) {
         const spId = hit.object.userData.subpartId as string | undefined;
         if (spId) return spId;

@@ -416,7 +416,12 @@ export function App() {
               <OrganelleViewer
                 organelleId={inspectedOrganelleId}
                 selectedSubpartId={selectedSubpartId}
-                onSelectSubpart={setSelectedSubpartId}
+                onSelectSubpart={(spId) => {
+                  setSelectedSubpartId(spId);
+                  if (spId && window.innerWidth < 1024) {
+                    setMobileSheet('info');
+                  }
+                }}
                 onSwitchOrganelle={(id) => {
                   setInspectedOrganelleId(id);
                   setSelectedId(id);
