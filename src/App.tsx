@@ -258,29 +258,29 @@ export function App() {
               <PanelLeft className="h-4 w-4" />
             </button>
           )}
-          <div className="flex items-center gap-2">
-            {/* Custom Eukaryotic Cell Specimen Emblem */}
-            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)]">
+          <div className="flex items-center gap-2.5">
+            {/* Bold Geometric Cutaway Cell Logo */}
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] shadow-xs">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
-                className="h-4.5 w-4.5"
+                className="h-4.5 w-4.5 text-[var(--accent-ink)]"
                 aria-hidden="true"
               >
                 <path
-                  d="M12 2.75C16.95 2.75 21 6.15 21 11.4c0 5.4-3.75 9.85-9.2 9.85-5.3 0-8.8-3.95-8.8-9.15 0-5.45 3.9-9.35 9-9.35Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
+                  d="M12 2.5a9.5 9.5 0 1 0 9.17 12.02l-2.67-.73A6.75 6.75 0 1 1 12 5.25c1.12 0 2.18.27 3.11.76l1.33-2.43A9.44 9.44 0 0 0 12 2.5Z"
+                  fill="currentColor"
                 />
-                <circle cx="10.75" cy="11.5" r="3.4" stroke="#eab308" strokeWidth="1.6" />
-                <circle cx="10.75" cy="11.5" r="1.25" fill="#facc15" />
                 <path
-                  d="M16.2 8.2c.9.9 1.25 2.2.85 3.4"
-                  stroke="var(--text-secondary)"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
+                  d="M18.95 5.05a1.55 1.55 0 1 1 0 3.1 1.55 1.55 0 0 1 0-3.1Z"
+                  fill="currentColor"
                 />
-                <circle cx="14.5" cy="16.4" r="1" fill="var(--text-secondary)" />
+                <path
+                  d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Zm0 2.35a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z"
+                  fill="currentColor"
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
             <div className="flex items-baseline gap-1.5">
