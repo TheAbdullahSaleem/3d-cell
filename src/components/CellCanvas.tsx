@@ -1202,7 +1202,7 @@ export function CellCanvas({
     <div ref={containerRef} className="studio-canvas-bg relative h-full w-full overflow-hidden">
       {loadProgress !== null && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <div className="panel-surface flex w-56 flex-col gap-2 rounded-xl px-4 py-3 text-xs font-medium text-[var(--text-primary)]">
+          <div className="panel-surface flex w-56 flex-col gap-2 rounded-md px-4 py-3 text-xs font-medium text-[var(--text-primary)]">
             <div className="flex items-center justify-between">
               <span>Loading 3D cell</span>
               <span className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
@@ -1221,7 +1221,7 @@ export function CellCanvas({
 
       {modelError && (
         <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center">
-          <div className="panel-surface rounded-lg px-3.5 py-2 text-xs text-[var(--accent-text)]">
+          <div className="panel-surface rounded-sm px-3.5 py-2 text-xs text-[var(--accent-text)]">
             {modelError}
           </div>
         </div>
@@ -1229,7 +1229,7 @@ export function CellCanvas({
 
       {viewMode === 'layers' && liveSim && (
         <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3">
-          <div className="panel-surface flex flex-wrap items-center gap-3 rounded-lg px-3.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
+          <div className="panel-surface flex flex-wrap items-center gap-3 rounded-sm px-3.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-yellow-400" />
               mRNA Export
@@ -1247,7 +1247,7 @@ export function CellCanvas({
       )}
 
       {/* Floating Custom Zoom Controls (+ / - / Fit) */}
-      <div className="panel-surface absolute bottom-16 right-3 z-10 flex flex-col overflow-hidden rounded-xl lg:bottom-4 lg:right-4">
+      <div className="panel-surface absolute bottom-16 right-3 z-10 flex flex-col overflow-hidden rounded-md lg:bottom-4 lg:right-4">
         <button
           type="button"
           onClick={() => zoomActionRef.current?.('in')}
@@ -1292,7 +1292,7 @@ export function CellCanvas({
               onMouseEnter={() => onHover(org.id)}
               onMouseLeave={() => onHover(null)}
               style={{ opacity: 0 }}
-              className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
+              className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-[3px] border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                 isSelected
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-md'
                   : isHovered

@@ -445,7 +445,7 @@ export function OrganelleViewer({
     <div className="studio-canvas-bg relative h-full w-full overflow-hidden">
       {/* Compact Floating Organelle Switcher */}
       <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3">
-        <label className="panel-surface pointer-events-auto flex items-center gap-2 rounded-xl px-3.5 py-1.5 shadow-sm">
+        <label className="panel-surface pointer-events-auto flex items-center gap-2 rounded-md px-3.5 py-1.5 shadow-sm">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Organelle
           </span>
@@ -468,7 +468,7 @@ export function OrganelleViewer({
       <div ref={containerRef} className="relative h-full w-full overflow-hidden">
         {loadingExt && (
           <div className="pointer-events-none absolute inset-x-0 top-27 z-10 flex justify-center">
-            <div className="panel-surface flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)]">
+            <div className="panel-surface flex items-center gap-2 rounded-sm px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)]">
               <span className="h-3 w-3 animate-spin rounded-full border-2 border-[var(--border-panel)] border-t-yellow-400" />
               <span>Loading high-detail organelle model...</span>
             </div>
@@ -476,7 +476,7 @@ export function OrganelleViewer({
         )}
 
         {/* Floating Zoom Controls */}
-        <div className="panel-surface absolute bottom-20 right-3 z-10 flex flex-col overflow-hidden rounded-xl lg:bottom-4 lg:right-4">
+        <div className="panel-surface absolute bottom-20 right-3 z-10 flex flex-col overflow-hidden rounded-md lg:bottom-4 lg:right-4">
           <button
             type="button"
             onClick={() => zoomActionRef.current?.('in')}
@@ -518,7 +518,7 @@ export function OrganelleViewer({
                 onMouseEnter={() => setHoveredSubpartId(sp.id)}
                 onMouseLeave={() => setHoveredSubpartId(null)}
                 style={{ opacity: 0 }}
-                className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
+                className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-[3px] border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                   isSel
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-md'
                     : isHov
@@ -557,7 +557,7 @@ export function OrganelleViewer({
 
       {/* Floating Organelle Viewer Controls Dock */}
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center lg:bottom-4">
-        <div className="panel-surface pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-xl px-3.5 py-2">
+        <div className="panel-surface pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-md px-3.5 py-2">
           <div className="flex flex-wrap items-center gap-3.5">
             <label className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
               <span>Explode</span>
@@ -594,7 +594,7 @@ export function OrganelleViewer({
             <button
               type="button"
               onClick={() => setShowLabels((v) => !v)}
-              className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
                 showLabels
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -605,7 +605,7 @@ export function OrganelleViewer({
             <button
               type="button"
               onClick={() => setAutoRotate((v) => !v)}
-              className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
                 autoRotate
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -622,7 +622,7 @@ export function OrganelleViewer({
                 onSelectSubpart(null);
                 zoomActionRef.current?.('fit');
               }}
-              className="btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+              className="btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
             >
               <span>Reset</span>
             </button>

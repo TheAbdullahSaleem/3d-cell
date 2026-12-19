@@ -72,7 +72,7 @@ export function ControlDock({
     >
       {/* Floating Adjust Popover (Cutaway, Explode, Labels, Orbit, Shell, Reset) */}
       {adjustOpen && (
-        <div className="panel-surface animate-panel-in mb-2.5 w-76 rounded-xl p-3.5">
+        <div className="panel-surface animate-panel-in mb-2.5 w-76 rounded-md p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
             <span className="text-xs font-semibold text-[var(--text-primary)]">
               Viewport &amp; Dissection
@@ -80,7 +80,7 @@ export function ControlDock({
             <button
               type="button"
               onClick={onResetView}
-              className="btn-press flex cursor-pointer items-center rounded-lg px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+              className="btn-press flex cursor-pointer items-center rounded-sm px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
             >
               <span>Reset all</span>
             </button>
@@ -134,7 +134,7 @@ export function ControlDock({
                 type="button"
                 onClick={onToggleLabels}
                 aria-pressed={showLabels}
-                className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-1.5 text-xs font-semibold ${
+                className={`btn-press flex cursor-pointer items-center justify-center rounded-sm border py-1.5 text-xs font-semibold ${
                   showLabels
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -148,7 +148,7 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
-              className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center justify-center rounded-sm border py-1.5 text-xs font-semibold ${
                 autoRotate
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -163,7 +163,7 @@ export function ControlDock({
                   type="button"
                   onClick={onShowAllLayers}
                   disabled={!nextOrganelleName}
-                  className="btn-press cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
+                  className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
                 >
                   Show all 14
                 </button>
@@ -171,7 +171,7 @@ export function ControlDock({
                   type="button"
                   onClick={onResetToShell}
                   disabled={!canRemoveLast}
-                  className="btn-press cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
+                  className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
                 >
                   Shell only
                 </button>
@@ -182,7 +182,7 @@ export function ControlDock({
       )}
 
       {/* Compact Floating Bottom Dock */}
-      <div className="panel-surface flex items-center gap-1.5 rounded-xl px-2 py-1.5">
+      <div className="panel-surface flex items-center gap-1.5 rounded-md px-2 py-1.5">
         {viewMode === 'layers' ? (
           <>
             <span className="font-mono-tech px-2 text-[11px] font-medium text-[var(--text-secondary)]">
@@ -193,7 +193,7 @@ export function ControlDock({
               onClick={onRemoveLastLayer}
               disabled={!canRemoveLast}
               aria-label="Remove last organelle"
-              className="btn-press cursor-pointer rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-35"
+              className="btn-press cursor-pointer rounded-sm p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] disabled:opacity-35"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -201,7 +201,7 @@ export function ControlDock({
               type="button"
               onClick={onAddNextLayer}
               disabled={!nextOrganelleName}
-              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--btn-solid-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)] disabled:opacity-40"
+              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--btn-solid-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)] disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="max-w-[170px] truncate">
@@ -212,7 +212,7 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoBuild}
               aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
-              className={`btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
                 autoBuild
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -232,7 +232,7 @@ export function ControlDock({
               type="button"
               onClick={onToggleLiveSim}
               aria-pressed={liveSim}
-              className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
                 liveSim
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -247,7 +247,7 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
-              className={`btn-press flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-sm px-3 py-1.5 text-xs font-semibold ${
                 autoRotate
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -258,7 +258,7 @@ export function ControlDock({
             <button
               type="button"
               onClick={onResetView}
-              className="btn-press flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+              className="btn-press flex cursor-pointer items-center rounded-sm px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
             >
               <span>Reset</span>
             </button>
@@ -270,7 +270,7 @@ export function ControlDock({
             type="button"
             onClick={() => setAdjustOpen((v) => !v)}
             aria-expanded={adjustOpen}
-            className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+            className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
               adjustOpen
                 ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'

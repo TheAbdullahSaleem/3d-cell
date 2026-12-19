@@ -31,7 +31,7 @@ export function InspectorPanel({
   const activeSubpart = subparts.find((s) => s.id === selectedSubpartId) ?? null;
 
   return (
-    <aside className="chrome-bar animate-panel-in flex max-h-[58vh] w-full flex-col overflow-hidden rounded-t-xl border-t lg:panel-surface lg:h-auto lg:max-h-full lg:w-88 lg:rounded-xl lg:border">
+    <aside className="chrome-bar animate-panel-in flex max-h-[58vh] w-full flex-col overflow-hidden rounded-t-lg border-t lg:panel-surface lg:h-auto lg:max-h-full lg:w-88 lg:rounded-md lg:border">
       {/* Header */}
       <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
         <div className="min-w-0">
@@ -39,7 +39,7 @@ export function InspectorPanel({
             <button
               type="button"
               onClick={onExitExploreModel}
-              className="btn-press mb-1.5 inline-flex cursor-pointer items-center rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
+              className="btn-press mb-1.5 inline-flex cursor-pointer items-center rounded-[3px] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
             >
               <span>Back to Cell</span>
             </button>
@@ -59,7 +59,7 @@ export function InspectorPanel({
           type="button"
           onClick={onClose}
           aria-label="Close inspector"
-          className="btn-press cursor-pointer rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+          className="btn-press cursor-pointer rounded-sm p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -69,7 +69,7 @@ export function InspectorPanel({
       <div className="thin-scroll flex-1 space-y-4 overflow-y-auto px-4 py-3.5 text-sm">
         {/* Interactive Sub-parts Selector */}
         {subparts.length > 0 && (
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+          <div className="rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-xs font-semibold text-[var(--text-primary)]">
                 Sub-parts ({subparts.length})
@@ -99,7 +99,7 @@ export function InspectorPanel({
                       if (!isInspectingModel) onExploreModel();
                       onSelectSubpart(active ? null : sp.id);
                     }}
-                    className={`btn-press cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium ${
+                    className={`btn-press cursor-pointer rounded-[3px] border px-2.5 py-1 text-xs font-medium ${
                       active
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] font-semibold'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]'
@@ -117,13 +117,13 @@ export function InspectorPanel({
         {activeSubpart ? (
           <>
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
+              <div className="rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
                 <div className="text-[10px] font-medium text-[var(--text-muted)]">Scale</div>
                 <div className="font-mono-tech mt-0.5 text-xs font-medium text-[var(--text-primary)]">
                   {activeSubpart.scale}
                 </div>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
+              <div className="rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
                 <div className="text-[10px] font-medium text-[var(--text-muted)]">
                   Composition
                 </div>
@@ -159,20 +159,20 @@ export function InspectorPanel({
               </ul>
             </div>
 
-            <p className="rounded-lg border-l-2 border-yellow-400 bg-[var(--accent-soft)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]">
+            <p className="rounded-sm border-l-2 border-yellow-400 bg-[var(--accent-soft)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]">
               {activeSubpart.note}
             </p>
           </>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
+              <div className="rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
                 <div className="text-[10px] font-medium text-[var(--text-muted)]">Scale</div>
                 <div className="font-mono-tech mt-0.5 text-xs font-medium text-[var(--text-primary)]">
                   {organelle.size}
                 </div>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
+              <div className="rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
                 <div className="text-[10px] font-medium text-[var(--text-muted)]">
                   Typical count
                 </div>
@@ -208,7 +208,7 @@ export function InspectorPanel({
               </ul>
             </div>
 
-            <p className="rounded-lg border-l-2 border-yellow-400 bg-[var(--accent-soft)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]">
+            <p className="rounded-sm border-l-2 border-yellow-400 bg-[var(--accent-soft)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]">
               {isInspectingModel
                 ? 'Drag to orbit around this organelle. Use Shell below to adjust membrane transparency.'
                 : organelle.note}
@@ -224,7 +224,7 @@ export function InspectorPanel({
             <button
               type="button"
               onClick={onExploreModel}
-              className="btn-press flex w-full cursor-pointer items-center justify-center rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+              className="btn-press flex w-full cursor-pointer items-center justify-center rounded-sm bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
             >
               <span>Open in Organelle Lab</span>
             </button>
@@ -232,14 +232,14 @@ export function InspectorPanel({
               <button
                 type="button"
                 onClick={onFocus}
-                className="btn-press flex flex-1 cursor-pointer items-center justify-center rounded-lg bg-[var(--btn-solid-bg)] px-3 py-2 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)]"
+                className="btn-press flex flex-1 cursor-pointer items-center justify-center rounded-sm bg-[var(--btn-solid-bg)] px-3 py-2 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)]"
               >
                 <span>Focus</span>
               </button>
               <button
                 type="button"
                 onClick={onToggleIsolate}
-                className={`btn-press flex flex-1 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold ${
+                className={`btn-press flex flex-1 cursor-pointer items-center justify-center rounded-sm border px-3 py-2 text-xs font-semibold ${
                   isIsolated
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
@@ -253,7 +253,7 @@ export function InspectorPanel({
           <button
             type="button"
             onClick={onExitExploreModel}
-            className="btn-press flex w-full cursor-pointer items-center justify-center rounded-lg bg-[var(--btn-solid-bg)] px-3 py-2 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)]"
+            className="btn-press flex w-full cursor-pointer items-center justify-center rounded-sm bg-[var(--btn-solid-bg)] px-3 py-2 text-xs font-semibold text-[var(--btn-solid-text)] hover:bg-[var(--btn-solid-hover)]"
           >
             <span>Back to Full Cell</span>
           </button>

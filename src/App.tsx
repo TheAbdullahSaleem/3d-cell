@@ -247,13 +247,13 @@ export function App() {
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]">
       {/* Floating Top Header Modules */}
       <header className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2 sm:inset-x-4">
-        <div className="panel-surface pointer-events-auto flex items-center gap-2.5 rounded-xl px-2.5 py-1.5">
+        <div className="panel-surface pointer-events-auto flex items-center gap-2.5 rounded-md px-2.5 py-1.5">
           {!sidebarOpen && !inspectedOrganelleId && (
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open structures panel"
-              className="btn-press hidden cursor-pointer rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] lg:inline-flex"
+              className="btn-press hidden cursor-pointer rounded-sm p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] lg:inline-flex"
             >
               <PanelLeft className="h-4 w-4" />
             </button>
@@ -262,7 +262,7 @@ export function App() {
             <img
               src="/logo.png"
               alt="Animal Cell logo"
-              className="h-7 w-7 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover shadow-xs"
+              className="h-7 w-7 shrink-0 rounded-sm border border-[var(--border-subtle)] object-cover shadow-xs"
             />
             <div className="flex items-baseline gap-1.5">
               <h1 className="text-xs font-bold tracking-tight text-[var(--text-primary)] sm:text-sm">
@@ -283,7 +283,7 @@ export function App() {
               setInspectedOrganelleId(null);
               setSelectedSubpartId(null);
             }}
-            className="btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--btn-solid-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] shadow-sm hover:bg-[var(--btn-solid-hover)]"
+            className="btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-md bg-[var(--btn-solid-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] shadow-sm hover:bg-[var(--btn-solid-hover)]"
           >
             <span>Back to Cell</span>
           </button>
@@ -291,7 +291,7 @@ export function App() {
           <div
             role="group"
             aria-label="3D view mode"
-            className="panel-surface pointer-events-auto flex items-center gap-0.5 rounded-xl p-1"
+            className="panel-surface pointer-events-auto flex items-center gap-0.5 rounded-md p-1"
           >
             <button
               type="button"
@@ -299,7 +299,7 @@ export function App() {
                 setAutoBuild(false);
                 setViewMode('model');
               }}
-              className={`btn-press cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
+              className={`btn-press cursor-pointer rounded-sm px-3 py-1 text-xs font-semibold ${
                 viewMode === 'model'
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
@@ -316,7 +316,7 @@ export function App() {
                 setSelectedId(null);
                 setAutoBuild(false);
               }}
-              className={`btn-press cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
+              className={`btn-press cursor-pointer rounded-sm px-3 py-1 text-xs font-semibold ${
                 viewMode === 'layers'
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
@@ -333,7 +333,7 @@ export function App() {
                 setInspectedOrganelleId(target);
                 setSelectedSubpartId(null);
               }}
-              className="btn-press cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
+              className="btn-press cursor-pointer rounded-sm px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
             >
               <span className="sm:hidden">Organelles</span>
               <span className="hidden sm:inline">Organelle Lab</span>
@@ -348,7 +348,7 @@ export function App() {
             onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            className="panel-surface btn-press flex cursor-pointer items-center justify-center rounded-xl p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+            className="panel-surface btn-press flex cursor-pointer items-center justify-center rounded-md p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
           >
             {theme === 'dark' ? (
               <Sun className="h-3.5 w-3.5 text-yellow-400" />
@@ -361,17 +361,17 @@ export function App() {
             <button
               type="button"
               onClick={startTour}
-              className="panel-surface btn-press hidden cursor-pointer items-center rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)] lg:flex"
+              className="panel-surface btn-press hidden cursor-pointer items-center rounded-md px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)] lg:flex"
             >
               <span>Guided Tour</span>
             </button>
           ) : (
-            <div className="panel-surface flex items-center gap-0.5 rounded-xl px-1.5 py-1">
+            <div className="panel-surface flex items-center gap-0.5 rounded-md px-1.5 py-1">
               <button
                 type="button"
                 onClick={() => stepTour(-1)}
                 aria-label="Previous organelle in tour"
-                className="btn-press cursor-pointer rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+                className="btn-press cursor-pointer rounded-sm p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
@@ -382,7 +382,7 @@ export function App() {
                 type="button"
                 onClick={() => stepTour(1)}
                 aria-label="Next organelle in tour"
-                className="btn-press cursor-pointer rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+                className="btn-press cursor-pointer rounded-sm p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -390,7 +390,7 @@ export function App() {
                 type="button"
                 onClick={() => setTourIndex(null)}
                 aria-label="Exit guided tour"
-                className="btn-press cursor-pointer rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+                className="btn-press cursor-pointer rounded-sm p-1 text-[var(--text-muted)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -503,7 +503,7 @@ export function App() {
                   setSelectedSubpartId(null);
                   setMobileSheet('none');
                 }}
-                className="panel-surface btn-press pointer-events-auto flex cursor-pointer items-center rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
+                className="panel-surface btn-press pointer-events-auto flex cursor-pointer items-center rounded-md px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
               >
                 <span>Open {selectedOrganelle.name} in Organelle Lab</span>
               </button>
@@ -582,7 +582,7 @@ export function App() {
                   onClose={() => setMobileSheet('none')}
                 />
               ) : (
-                <div className="chrome-bar animate-panel-in flex flex-col gap-3 rounded-t-xl border-t px-4 py-5 text-center">
+                <div className="chrome-bar animate-panel-in flex flex-col gap-3 rounded-t-lg border-t px-4 py-5 text-center">
                   <p className="text-xs font-medium text-[var(--text-secondary)]">
                     No organelle selected yet. Tap a structure in{' '}
                     <button

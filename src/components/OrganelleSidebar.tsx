@@ -58,8 +58,8 @@ export function OrganelleSidebar({
     <aside
       className={
         variant === 'sheet'
-          ? 'chrome-bar animate-panel-in flex max-h-[62vh] w-full flex-col overflow-hidden rounded-t-xl border-t'
-          : 'panel-surface animate-panel-in flex max-h-full w-66 flex-col overflow-hidden rounded-xl'
+          ? 'chrome-bar animate-panel-in flex max-h-[62vh] w-full flex-col overflow-hidden rounded-t-lg border-t'
+          : 'panel-surface animate-panel-in flex max-h-full w-66 flex-col overflow-hidden rounded-md'
       }
     >
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3.5 py-2.5">
@@ -76,7 +76,7 @@ export function OrganelleSidebar({
             <button
               type="button"
               onClick={onShowAll}
-              className="btn-press cursor-pointer rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+              className="btn-press cursor-pointer rounded-[3px] bg-[var(--accent-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
             >
               Show all
             </button>
@@ -85,7 +85,7 @@ export function OrganelleSidebar({
             type="button"
             onClick={() => onSetOpen(false)}
             aria-label="Close structures panel"
-            className="btn-press cursor-pointer rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+            className="btn-press cursor-pointer rounded-[3px] p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
           >
             <PanelLeftClose className="h-4 w-4" />
           </button>
@@ -101,7 +101,7 @@ export function OrganelleSidebar({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search structures..."
             aria-label="Search structures"
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] py-1.5 pl-8 pr-7 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-border)] focus:outline-none"
+            className="w-full rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-input)] py-1.5 pl-8 pr-7 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-border)] focus:outline-none"
           />
           {query && (
             <button
@@ -134,7 +134,7 @@ export function OrganelleSidebar({
                   return (
                     <div
                       key={org.id}
-                      className={`group flex items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors duration-150 ${
+                      className={`group flex items-center justify-between rounded-sm px-2.5 py-1.5 transition-colors duration-150 ${
                         isSelected
                           ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                           : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'

@@ -42,7 +42,7 @@ export function MobileBottomBar({
       {/* Compact 1-by-1 layer stepper module in Dissect Layers when no sheet is blocking */}
       {viewMode === 'layers' && activeSheet === 'none' && (
         <div className="pointer-events-none flex justify-center px-3 pb-2.5">
-          <div className="panel-surface pointer-events-auto flex items-center gap-1 rounded-xl px-2 py-1">
+          <div className="panel-surface pointer-events-auto flex items-center gap-1 rounded-md px-2 py-1">
             <span className="font-mono-tech pl-2 pr-1 text-[11px] font-medium text-[var(--text-secondary)]">
               {visibleLayerCount}/{totalLayerCount}
             </span>
@@ -51,7 +51,7 @@ export function MobileBottomBar({
               onClick={onRemoveLastLayer}
               disabled={!canRemoveLast}
               aria-label="Remove last organelle"
-              className="btn-press cursor-pointer rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] disabled:opacity-35"
+              className="btn-press cursor-pointer rounded-sm p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] disabled:opacity-35"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -59,7 +59,7 @@ export function MobileBottomBar({
               type="button"
               onClick={onAddNextLayer}
               disabled={!nextOrganelleName}
-              className="btn-press flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--btn-solid-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] disabled:opacity-40"
+              className="btn-press flex cursor-pointer items-center gap-1 rounded-sm bg-[var(--btn-solid-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="max-w-[140px] truncate">
@@ -70,7 +70,7 @@ export function MobileBottomBar({
               type="button"
               onClick={onToggleAutoBuild}
               aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
-              className={`btn-press cursor-pointer rounded-lg p-1.5 ${
+              className={`btn-press cursor-pointer rounded-sm p-1.5 ${
                 autoBuild
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)]'
@@ -96,7 +96,7 @@ export function MobileBottomBar({
           onClick={() =>
             onSetSheet(activeSheet === 'structures' ? 'none' : 'structures')
           }
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm py-1.5 text-[11px] font-medium ${
             activeSheet === 'structures'
               ? 'bg-[var(--bg-subtle-hover)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)]'
@@ -109,7 +109,7 @@ export function MobileBottomBar({
         <button
           type="button"
           onClick={() => onSetSheet(activeSheet === 'info' ? 'none' : 'info')}
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm py-1.5 text-[11px] font-medium ${
             activeSheet === 'info'
               ? 'bg-[var(--bg-subtle-hover)] text-[var(--text-primary)]'
               : selectedOrganelle
@@ -128,7 +128,7 @@ export function MobileBottomBar({
           onClick={() =>
             onSetSheet(activeSheet === 'controls' ? 'none' : 'controls')
           }
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm py-1.5 text-[11px] font-medium ${
             activeSheet === 'controls'
               ? 'bg-[var(--bg-subtle-hover)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)]'
@@ -141,7 +141,7 @@ export function MobileBottomBar({
         <button
           type="button"
           onClick={onStartTour}
-          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium ${
+          className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-sm py-1.5 text-[11px] font-medium ${
             tourActive ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'text-[var(--text-secondary)]'
           }`}
         >
@@ -193,7 +193,7 @@ export function MobileControlsSheet({
   onClose,
 }: MobileControlsSheetProps) {
   return (
-    <div className="chrome-bar animate-panel-in flex flex-col gap-4 rounded-t-xl border-t px-4 pb-5 pt-3">
+    <div className="chrome-bar animate-panel-in flex flex-col gap-4 rounded-t-lg border-t px-4 pb-5 pt-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-[var(--text-primary)]">
           View Controls
@@ -202,7 +202,7 @@ export function MobileControlsSheet({
           type="button"
           onClick={onClose}
           aria-label="Close controls"
-          className="btn-press cursor-pointer rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)]"
+          className="btn-press cursor-pointer rounded-sm p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -252,7 +252,7 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onToggleLiveSim}
-          className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-2.5 text-xs font-semibold ${
+          className={`btn-press flex cursor-pointer items-center justify-center rounded-sm border py-2.5 text-xs font-semibold ${
             liveSim
               ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
@@ -264,7 +264,7 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onToggleAutoRotate}
-          className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-2.5 text-xs font-semibold ${
+          className={`btn-press flex cursor-pointer items-center justify-center rounded-sm border py-2.5 text-xs font-semibold ${
             autoRotate
               ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
@@ -277,7 +277,7 @@ export function MobileControlsSheet({
           <button
             type="button"
             onClick={onToggleLabels}
-            className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-2.5 text-xs font-semibold ${
+            className={`btn-press flex cursor-pointer items-center justify-center rounded-sm border py-2.5 text-xs font-semibold ${
               showLabels
                 ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
@@ -290,7 +290,7 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onResetView}
-          className="btn-press flex cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2.5 text-xs font-medium text-[var(--text-secondary)]"
+          className="btn-press flex cursor-pointer items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2.5 text-xs font-medium text-[var(--text-secondary)]"
         >
           <span>Reset</span>
         </button>
@@ -302,7 +302,7 @@ export function MobileControlsSheet({
             type="button"
             onClick={onShowAllLayers}
             disabled={!canAddAll}
-            className="btn-press flex cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40"
+            className="btn-press flex cursor-pointer items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40"
           >
             <span>Show all layers</span>
           </button>
@@ -310,7 +310,7 @@ export function MobileControlsSheet({
             type="button"
             onClick={onResetToShell}
             disabled={!canResetShell}
-            className="btn-press cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40"
+            className="btn-press cursor-pointer rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40"
           >
             Reset to shell
           </button>
