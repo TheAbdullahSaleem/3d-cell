@@ -350,7 +350,7 @@ export function OrganelleViewer({
               e.mat.depthWrite = outerOpacity > 0.85;
             }
             if (sel !== prevSel || hov !== prevHov) {
-              e.mat.emissive.setHex(isSel || isHov ? 0x15803d : 0x000000);
+              e.mat.emissive.setHex(isSel || isHov ? 0xb45309 : 0x000000);
               e.mat.emissiveIntensity = isSel ? 0.28 : isHov ? 0.15 : 0;
             }
           }
@@ -452,10 +452,10 @@ export function OrganelleViewer({
               key={org.id}
               type="button"
               onClick={() => onSwitchOrganelle(org.id)}
-              className={`btn-press shrink-0 cursor-pointer rounded-xl px-2.5 py-1 text-xs font-medium ${
+              className={`btn-press shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium ${
                 active
-                  ? 'bg-[#141a16] text-white shadow-xs'
-                  : 'text-[#424d46] hover:bg-[#141a16]/6 hover:text-[#141a16]'
+                  ? 'bg-stone-900 text-stone-50'
+                  : 'text-stone-600 hover:bg-stone-900/6 hover:text-stone-950'
               }`}
             >
               {org.name}
@@ -518,18 +518,18 @@ export function OrganelleViewer({
                 onMouseEnter={() => setHoveredSubpartId(sp.id)}
                 onMouseLeave={() => setHoveredSubpartId(null)}
                 style={{ opacity: 0 }}
-                className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-lg border shadow-sm backdrop-blur-md transition-colors duration-150 ${
+                className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                   isSel
-                    ? 'border-[#141a16] bg-[#141a16] text-white shadow-md'
+                    ? 'border-stone-900 bg-stone-900 text-stone-50 shadow-md'
                     : isHov
-                      ? 'border-emerald-700/50 bg-[#fafbfa] text-[#141a16] shadow-md'
-                      : 'border-[#141a16]/12 bg-[#fafbfa]/92 text-[#141a16] hover:bg-white'
+                      ? 'border-amber-700/50 bg-[#fcfaf6] text-stone-950 shadow-md'
+                      : 'border-stone-900/12 bg-[#fcfaf6]/90 text-stone-800 hover:bg-white'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => onSelectSubpart(isSel ? null : sp.id)}
-                  className="cursor-pointer px-2.5 py-0.5 text-[11px] font-medium tracking-tight"
+                  className="cursor-pointer px-2 py-0.5 text-[11px] font-medium tracking-tight"
                 >
                   <span className="whitespace-nowrap">{sp.name}</span>
                 </button>
@@ -542,8 +542,8 @@ export function OrganelleViewer({
                     }}
                     className={`cursor-pointer border-l px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                       isSel
-                        ? 'border-white/20 bg-emerald-700 text-white hover:bg-emerald-600'
-                        : 'border-[#141a16]/10 bg-emerald-700 text-white hover:bg-emerald-800'
+                        ? 'border-white/20 bg-amber-700 text-white hover:bg-amber-600'
+                        : 'border-stone-900/10 bg-amber-700 text-white hover:bg-amber-800'
                     }`}
                   >
                     See details
@@ -593,10 +593,10 @@ export function OrganelleViewer({
           <button
             type="button"
             onClick={() => setShowLabels((v) => !v)}
-            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ${
+            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
               showLabels
-                ? 'bg-[#141a16] text-white shadow-xs'
-                : 'text-[#424d46] hover:bg-[#141a16]/6'
+                ? 'bg-stone-900 text-stone-50'
+                : 'text-stone-700 hover:bg-stone-900/6'
             }`}
           >
             <Tag className="h-3.5 w-3.5" />
@@ -605,10 +605,10 @@ export function OrganelleViewer({
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ${
+            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
               autoRotate
-                ? 'bg-[#141a16] text-white shadow-xs'
-                : 'text-[#424d46] hover:bg-[#141a16]/6'
+                ? 'bg-stone-900 text-stone-50'
+                : 'text-stone-700 hover:bg-stone-900/6'
             }`}
           >
             <RotateCw className="h-3.5 w-3.5" />
@@ -623,7 +623,7 @@ export function OrganelleViewer({
               onSelectSubpart(null);
               zoomActionRef.current?.('fit');
             }}
-            className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[#424d46] hover:bg-[#141a16]/6"
+            className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-900/6"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>

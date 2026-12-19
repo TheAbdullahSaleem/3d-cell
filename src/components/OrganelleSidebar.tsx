@@ -76,7 +76,7 @@ export function OrganelleSidebar({
             <button
               type="button"
               onClick={onShowAll}
-              className="btn-press cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-700/10"
+              className="btn-press cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-900/8"
             >
               Show all
             </button>
@@ -134,10 +134,10 @@ export function OrganelleSidebar({
                   return (
                     <div
                       key={org.id}
-                      className={`group flex items-center justify-between rounded-xl px-2.5 py-1.5 transition-colors duration-150 ${
+                      className={`group flex items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors duration-150 ${
                         isSelected
-                          ? 'bg-[#141a16] text-white shadow-2xs'
-                          : 'text-[#36403a] hover:bg-[#141a16]/[0.045] hover:text-[#141a16]'
+                          ? 'bg-stone-900 text-stone-50'
+                          : 'text-stone-700 hover:bg-stone-900/[0.045] hover:text-stone-950'
                       }`}
                     >
                       <button
