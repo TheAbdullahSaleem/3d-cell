@@ -59,7 +59,7 @@ export function MobileBottomBar({
               type="button"
               onClick={onAddNextLayer}
               disabled={!nextOrganelleName}
-              className="btn-press flex cursor-pointer items-center gap-1 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-semibold text-stone-50 disabled:opacity-40"
+              className="btn-press flex cursor-pointer items-center gap-1 rounded-full bg-[#141a16] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="max-w-[140px] truncate">
@@ -72,8 +72,8 @@ export function MobileBottomBar({
               aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
               className={`btn-press cursor-pointer rounded-full p-1.5 ${
                 autoBuild
-                  ? 'bg-amber-700 text-white'
-                  : 'text-stone-700 hover:bg-stone-900/6'
+                  ? 'bg-emerald-700 text-white'
+                  : 'text-[#424d46] hover:bg-[#141a16]/6'
               }`}
             >
               {autoBuild ? (
@@ -142,7 +142,7 @@ export function MobileBottomBar({
           type="button"
           onClick={onStartTour}
           className={`btn-press flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium ${
-            tourActive ? 'bg-amber-800/10 text-amber-900' : 'text-stone-600'
+            tourActive ? 'bg-emerald-800/10 text-emerald-900' : 'text-[#525d55]'
           }`}
         >
           <Compass className="h-4 w-4" />
@@ -260,8 +260,8 @@ export function MobileControlsSheet({
           onClick={onToggleLiveSim}
           className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold ${
             liveSim
-              ? 'border-amber-700 bg-amber-700 text-white'
-              : 'border-stone-900/12 bg-white text-stone-800'
+              ? 'border-emerald-700 bg-emerald-700 text-white'
+              : 'border-[#141a16]/12 bg-white text-[#141a16]'
           }`}
         >
           <Activity className="h-3.5 w-3.5" />

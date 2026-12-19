@@ -82,7 +82,7 @@ export function ControlDock({
             type="button"
             onClick={onAddNextLayer}
             disabled={!nextOrganelleName}
-            className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg bg-stone-900 px-2.5 py-1.5 text-xs font-semibold text-stone-50 hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#141a16] px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#232d27] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
             <span className="max-w-[160px] truncate">
@@ -93,10 +93,10 @@ export function ControlDock({
             type="button"
             onClick={onToggleAutoBuild}
             aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build one by one'}
-            className={`btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium ${
+            className={`btn-press flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
               autoBuild
-                ? 'bg-amber-700 text-white'
-                : 'text-stone-700 hover:bg-stone-900/6'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-[#424d46] hover:bg-[#141a16]/6'
             }`}
           >
             {autoBuild ? (
@@ -177,10 +177,10 @@ export function ControlDock({
               type="button"
               onClick={onToggleLabels}
               aria-pressed={showLabels}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium ${
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
                 showLabels
-                  ? 'bg-stone-900 text-stone-50'
-                  : 'text-stone-700 hover:bg-stone-900/6'
+                  ? 'bg-[#141a16] text-white shadow-xs'
+                  : 'text-[#424d46] hover:bg-[#141a16]/6'
               }`}
             >
               <Tag className="h-3.5 w-3.5" />
@@ -193,10 +193,10 @@ export function ControlDock({
           type="button"
           onClick={onToggleLiveSim}
           aria-pressed={liveSim}
-          className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+          className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
             liveSim
-              ? 'bg-amber-700 text-white'
-              : 'text-stone-700 hover:bg-stone-900/6'
+              ? 'bg-emerald-700 text-white shadow-xs'
+              : 'text-[#424d46] hover:bg-[#141a16]/6'
           }`}
         >
           <Activity className="h-3.5 w-3.5" />
@@ -207,10 +207,10 @@ export function ControlDock({
           type="button"
           onClick={onToggleAutoRotate}
           aria-pressed={autoRotate}
-          className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium ${
+          className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
             autoRotate
-              ? 'bg-stone-900 text-stone-50'
-              : 'text-stone-700 hover:bg-stone-900/6'
+              ? 'bg-[#141a16] text-white shadow-xs'
+              : 'text-[#424d46] hover:bg-[#141a16]/6'
           }`}
         >
           <RotateCw className="h-3.5 w-3.5" />

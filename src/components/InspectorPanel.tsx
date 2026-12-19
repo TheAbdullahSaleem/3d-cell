@@ -45,14 +45,14 @@ export function InspectorPanel({
               <span>Back to Cell</span>
             </button>
           )}
-          <div className="text-[11px] font-medium text-amber-800">
+          <div className="text-[11px] font-semibold text-emerald-800">
             {activeSubpart
               ? `${organelle.name} · Sub-part`
               : isInspectingModel
                 ? '3D Organelle Explorer'
                 : organelle.category}
           </div>
-          <h2 className="mt-0.5 text-base font-bold tracking-tight text-stone-950">
+          <h2 className="mt-0.5 text-base font-bold tracking-tight text-[#141a16]">
             {activeSubpart ? activeSubpart.name : organelle.name}
           </h2>
         </div>
@@ -79,12 +79,12 @@ export function InspectorPanel({
                 <button
                   type="button"
                   onClick={() => onSelectSubpart(null)}
-                  className="cursor-pointer text-[11px] font-medium text-amber-800 hover:underline"
+                  className="cursor-pointer text-[11px] font-semibold text-emerald-800 hover:underline"
                 >
                   All overview
                 </button>
               ) : (
-                <span className="text-[11px] text-stone-500">
+                <span className="text-[11px] text-[#525d55]">
                   {isInspectingModel ? 'Tap 3D model or list' : 'Tap to inspect'}
                 </span>
               )}
@@ -100,10 +100,10 @@ export function InspectorPanel({
                       if (!isInspectingModel) onExploreModel();
                       onSelectSubpart(active ? null : sp.id);
                     }}
-                    className={`btn-press cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                    className={`btn-press cursor-pointer rounded-xl border px-2.5 py-1 text-xs font-medium ${
                       active
-                        ? 'border-stone-900 bg-stone-900 text-stone-50'
-                        : 'border-stone-900/12 bg-white text-stone-700 hover:border-amber-700/40 hover:text-stone-950'
+                        ? 'border-[#141a16] bg-[#141a16] text-white shadow-2xs'
+                        : 'border-[#141a16]/12 bg-white text-[#36403a] hover:border-emerald-700/40 hover:text-[#141a16]'
                     }`}
                   >
                     {sp.name}
@@ -151,16 +151,16 @@ export function InspectorPanel({
               <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
                 Primary functions
               </h3>
-              <ul className="space-y-1.5 border-l-2 border-amber-700/30 pl-3">
+              <ul className="space-y-1.5 border-l-2 border-emerald-700/30 pl-3">
                 {activeSubpart.functions.map((fn) => (
-                  <li key={fn} className="text-xs leading-relaxed text-stone-600">
+                  <li key={fn} className="text-xs leading-relaxed text-[#424d46]">
                     {fn}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <p className="rounded-xl border-l-2 border-amber-700 bg-amber-900/[0.045] px-3 py-2 text-xs leading-relaxed text-stone-700">
+            <p className="rounded-xl border-l-2 border-emerald-700 bg-emerald-900/[0.045] px-3 py-2 text-xs leading-relaxed text-[#2d3831]">
               {activeSubpart.note}
             </p>
           </>
@@ -200,16 +200,16 @@ export function InspectorPanel({
               <h3 className="mb-1.5 text-xs font-semibold text-stone-900">
                 Primary functions
               </h3>
-              <ul className="space-y-1.5 border-l-2 border-amber-700/30 pl-3">
+              <ul className="space-y-1.5 border-l-2 border-emerald-700/30 pl-3">
                 {organelle.functions.map((fn) => (
-                  <li key={fn} className="text-xs leading-relaxed text-stone-600">
+                  <li key={fn} className="text-xs leading-relaxed text-[#424d46]">
                     {fn}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <p className="rounded-xl border-l-2 border-amber-700 bg-amber-900/[0.045] px-3 py-2 text-xs leading-relaxed text-stone-700">
+            <p className="rounded-xl border-l-2 border-emerald-700 bg-emerald-900/[0.045] px-3 py-2 text-xs leading-relaxed text-[#2d3831]">
               {isInspectingModel
                 ? 'Drag to orbit around this organelle. Use Outer Shell below to adjust membrane transparency.'
                 : organelle.note}
@@ -225,7 +225,7 @@ export function InspectorPanel({
             <button
               type="button"
               onClick={onExploreModel}
-              className="btn-press flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-700 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-800"
+              className="btn-press flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800"
             >
               <Box className="h-3.5 w-3.5" />
               <span>Open in Organelle Lab</span>
@@ -234,7 +234,7 @@ export function InspectorPanel({
               <button
                 type="button"
                 onClick={onFocus}
-                className="btn-press flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-stone-50 hover:bg-stone-800"
+                className="btn-press flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#141a16] px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#232d27]"
               >
                 <Crosshair className="h-3.5 w-3.5" />
                 <span>Focus</span>
@@ -244,8 +244,8 @@ export function InspectorPanel({
                 onClick={onToggleIsolate}
                 className={`btn-press flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
                   isIsolated
-                    ? 'border-amber-800 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                    : 'border-stone-900/12 bg-white text-stone-700 hover:bg-stone-50'
+                    ? 'border-emerald-800 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+                    : 'border-[#141a16]/12 bg-white text-[#36403a] hover:bg-[#f4f6f3]'
                 }`}
               >
                 {isIsolated ? (

@@ -999,10 +999,10 @@ export function CellCanvas({
           setHighlight(prevHoveredId, 0x000000, 0);
         }
         if (hov && hov !== sel) {
-          setHighlight(hov, 0xb45309, 0.14);
+          setHighlight(hov, 0x15803d, 0.14);
         }
         if (sel) {
-          setHighlight(sel, 0xb45309, 0.22);
+          setHighlight(sel, 0x15803d, 0.22);
         }
         prevSelectedId = sel;
         prevHoveredId = hov;
@@ -1292,18 +1292,18 @@ export function CellCanvas({
               onMouseEnter={() => onHover(org.id)}
               onMouseLeave={() => onHover(null)}
               style={{ opacity: 0 }}
-              className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-md border shadow-sm backdrop-blur-md transition-colors duration-150 ${
+              className={`absolute left-0 top-0 flex items-center overflow-hidden rounded-lg border shadow-sm backdrop-blur-md transition-colors duration-150 ${
                 isSelected
-                  ? 'border-stone-900 bg-stone-900 text-stone-50 shadow-md'
+                  ? 'border-[#141a16] bg-[#141a16] text-white shadow-md'
                   : isHovered
-                    ? 'border-amber-700/50 bg-[#fcfaf6] text-stone-950 shadow-md'
-                    : 'border-stone-900/12 bg-[#fcfaf6]/90 text-stone-800 hover:bg-white'
+                    ? 'border-emerald-700/50 bg-[#fafbfa] text-[#141a16] shadow-md'
+                    : 'border-[#141a16]/12 bg-[#fafbfa]/92 text-[#141a16] hover:bg-white'
               }`}
             >
               <button
                 type="button"
                 onClick={() => onSelect(org.id)}
-                className="cursor-pointer px-2 py-0.5 text-[11px] font-medium tracking-tight"
+                className="cursor-pointer px-2.5 py-0.5 text-[11px] font-medium tracking-tight"
               >
                 <span className="whitespace-nowrap">{org.name}</span>
               </button>
@@ -1316,8 +1316,8 @@ export function CellCanvas({
                   }}
                   className={`cursor-pointer border-l px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
                     isSelected
-                      ? 'border-white/20 bg-amber-700 text-white hover:bg-amber-600'
-                      : 'border-stone-900/10 bg-amber-700 text-white hover:bg-amber-800'
+                      ? 'border-white/20 bg-emerald-700 text-white hover:bg-emerald-600'
+                      : 'border-[#141a16]/10 bg-emerald-700 text-white hover:bg-emerald-800'
                   }`}
                 >
                   See details
