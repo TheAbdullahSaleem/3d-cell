@@ -245,6 +245,18 @@ export function ControlDock({
           <>
             <button
               type="button"
+              onClick={onToggleLabels}
+              aria-pressed={showLabels}
+              className={`btn-press flex cursor-pointer items-center rounded-sm px-3 py-1.5 text-xs font-semibold ${
+                showLabels
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <span>Labels</span>
+            </button>
+            <button
+              type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
               className={`btn-press flex cursor-pointer items-center rounded-sm px-3 py-1.5 text-xs font-semibold ${

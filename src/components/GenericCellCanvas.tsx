@@ -342,7 +342,7 @@ export function GenericCellCanvas({
         const el = labelRefs.current.get(org.id);
         if (!el) continue;
         const visible =
-          !showSpecimen && !hid.has(org.id) && (showLbl || selId === org.id || hovId === org.id);
+          (showSpecimen || !hid.has(org.id)) && (showLbl || selId === org.id || hovId === org.id);
         if (!visible) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';

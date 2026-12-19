@@ -755,7 +755,6 @@ export function App() {
           setExplode(v);
         }}
         onToggleLabels={() => {
-          setViewMode('layers');
           setShowLabels((v) => !v);
         }}
         onToggleAutoRotate={() => setAutoRotate((v) => !v)}
