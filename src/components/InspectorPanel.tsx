@@ -58,8 +58,8 @@ export function InspectorPanel({
         </div>
         <button
           type="button"
-          onClick={isInspectingModel ? onExitExploreModel : onClose}
-          aria-label={isInspectingModel ? 'Back to cell' : 'Close inspector'}
+          onClick={activeSubpart ? () => onSelectSubpart(null) : onClose}
+          aria-label={activeSubpart ? 'Close sub-part details' : 'Close inspector'}
           className="btn-press cursor-pointer rounded-lg p-1.5 text-stone-400 hover:bg-stone-900/6 hover:text-stone-900"
         >
           <X className="h-4 w-4" />

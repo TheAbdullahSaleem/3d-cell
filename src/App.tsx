@@ -418,11 +418,13 @@ export function App() {
                 selectedSubpartId={selectedSubpartId}
                 onSelectSubpart={(spId) => {
                   setSelectedSubpartId(spId);
-                  if (spId && window.innerWidth < 1024) {
-                    setMobileSheet('info');
+                  if (spId) {
+                    setSelectedId(inspectedOrganelleId);
+                    if (window.innerWidth < 1024) setMobileSheet('info');
                   }
                 }}
                 onOpenDetails={() => {
+                  setSelectedId(inspectedOrganelleId);
                   if (window.innerWidth < 1024) setMobileSheet('info');
                 }}
                 onSwitchOrganelle={(id) => {
@@ -498,7 +500,6 @@ export function App() {
               }}
               onSelectSubpart={setSelectedSubpartId}
               onClose={() => {
-                setInspectedOrganelleId(null);
                 setSelectedSubpartId(null);
                 setSelectedId(null);
                 setTourIndex(null);
