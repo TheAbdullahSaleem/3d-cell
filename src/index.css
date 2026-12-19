@@ -10,6 +10,7 @@
   :root,
   [data-theme='dark'] {
     --bg-page: #0c0e13;
+    --bg-modal: #13151c;
     --bg-spot-1: #202431;
     --bg-spot-2: #141720;
     --bg-spot-3: #0b0d12;
@@ -41,6 +42,7 @@
 
   [data-theme='light'] {
     --bg-page: #f3f4f6;
+    --bg-modal: #ffffff;
     --bg-spot-1: #ffffff;
     --bg-spot-2: #f1f3f6;
     --bg-spot-3: #e2e5ec;

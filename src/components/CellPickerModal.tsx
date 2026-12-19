@@ -18,14 +18,14 @@ export function CellPickerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="choose-cell-title"
       onClick={onClose}
     >
       <div
-        className="panel-surface animate-panel-in flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-md"
+        className="animate-panel-in flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-[var(--border-panel)] bg-[var(--bg-modal)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
