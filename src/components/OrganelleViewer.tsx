@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Maximize2, Minus, Plus, RotateCcw, RotateCw, Scissors, Sparkles, Tag } from 'lucide-react';
+import { Maximize2, Minus, Plus } from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -560,7 +560,6 @@ export function OrganelleViewer({
         <div className="panel-surface pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-xl px-3.5 py-2">
           <div className="flex flex-wrap items-center gap-3.5">
             <label className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span>Explode</span>
               <input
                 type="range"
@@ -575,7 +574,6 @@ export function OrganelleViewer({
             </label>
 
             <label className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
-              <Scissors className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span>Shell</span>
               <input
                 type="range"
@@ -596,25 +594,23 @@ export function OrganelleViewer({
             <button
               type="button"
               onClick={() => setShowLabels((v) => !v)}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                 showLabels
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Tag className="h-3.5 w-3.5" />
               <span>Labels</span>
             </button>
             <button
               type="button"
               onClick={() => setAutoRotate((v) => !v)}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                 autoRotate
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <RotateCw className="h-3.5 w-3.5" />
               <span>Orbit</span>
             </button>
             <button
@@ -626,9 +622,8 @@ export function OrganelleViewer({
                 onSelectSubpart(null);
                 zoomActionRef.current?.('fit');
               }}
-              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+              className="btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
             </button>
           </div>

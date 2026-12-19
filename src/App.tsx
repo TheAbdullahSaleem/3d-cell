@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Box, ChevronLeft, ChevronRight, Compass, Moon, PanelLeft, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Moon, PanelLeft, Sun, X } from 'lucide-react';
 import type { FocusRequest, ViewMode } from './components/CellCanvas';
 
 const CellCanvas = lazy(() =>
@@ -285,7 +285,6 @@ export function App() {
             }}
             className="btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--btn-solid-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] shadow-sm hover:bg-[var(--btn-solid-hover)]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Cell</span>
           </button>
         ) : (
@@ -362,9 +361,8 @@ export function App() {
             <button
               type="button"
               onClick={startTour}
-              className="panel-surface btn-press hidden cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)] lg:flex"
+              className="panel-surface btn-press hidden cursor-pointer items-center rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)] lg:flex"
             >
-              <Compass className="h-3.5 w-3.5 text-yellow-500" />
               <span>Guided Tour</span>
             </button>
           ) : (
@@ -505,9 +503,8 @@ export function App() {
                   setSelectedSubpartId(null);
                   setMobileSheet('none');
                 }}
-                className="panel-surface btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
+                className="panel-surface btn-press pointer-events-auto flex cursor-pointer items-center rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle-hover)]"
               >
-                <Box className="h-3.5 w-3.5 text-yellow-500" />
                 <span>Open {selectedOrganelle.name} in Organelle Lab</span>
               </button>
             </div>

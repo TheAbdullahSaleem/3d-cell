@@ -1,17 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Activity,
-  Minus,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  RotateCw,
-  Scissors,
-  SlidersHorizontal,
-  Sparkles,
-  Tag,
-} from 'lucide-react';
+import { Minus, Pause, Play, Plus } from 'lucide-react';
 import type { ViewMode } from './CellCanvas';
 
 interface ControlDockProps {
@@ -92,9 +80,8 @@ export function ControlDock({
             <button
               type="button"
               onClick={onResetView}
-              className="btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+              className="btn-press flex cursor-pointer items-center rounded-lg px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
             >
-              <RotateCcw className="h-3 w-3" />
               <span>Reset all</span>
             </button>
           </div>
@@ -102,10 +89,7 @@ export function ControlDock({
           {viewMode === 'layers' && (
             <div className="mb-3 space-y-2.5 border-b border-[var(--border-subtle)] pb-3">
               <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
-                <span className="flex items-center gap-1.5">
-                  <Scissors className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                  Cutaway
-                </span>
+                <span>Cutaway</span>
                 <div className="flex items-center gap-2">
                   <input
                     type="range"
@@ -124,10 +108,7 @@ export function ControlDock({
               </label>
 
               <label className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
-                <span className="flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                  Explode
-                </span>
+                <span>Explode</span>
                 <div className="flex items-center gap-2">
                   <input
                     type="range"
@@ -153,13 +134,12 @@ export function ControlDock({
                 type="button"
                 onClick={onToggleLabels}
                 aria-pressed={showLabels}
-                className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 text-xs font-semibold ${
+                className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-1.5 text-xs font-semibold ${
                   showLabels
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Tag className="h-3.5 w-3.5" />
                 <span>All Labels</span>
               </button>
             )}
@@ -168,13 +148,12 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
-              className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-1.5 text-xs font-semibold ${
                 autoRotate
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <RotateCw className="h-3.5 w-3.5" />
               <span>Auto-Orbit</span>
             </button>
 
@@ -253,13 +232,12 @@ export function ControlDock({
               type="button"
               onClick={onToggleLiveSim}
               aria-pressed={liveSim}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                 liveSim
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Activity className="h-3.5 w-3.5" />
               <span>Live Sim</span>
             </button>
           </>
@@ -269,21 +247,19 @@ export function ControlDock({
               type="button"
               onClick={onToggleAutoRotate}
               aria-pressed={autoRotate}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+              className={`btn-press flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-xs font-semibold ${
                 autoRotate
                   ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <RotateCw className="h-3.5 w-3.5" />
               <span>Auto-Orbit</span>
             </button>
             <button
               type="button"
               onClick={onResetView}
-              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+              className="btn-press flex cursor-pointer items-center rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
             </button>
           </>
@@ -294,13 +270,12 @@ export function ControlDock({
             type="button"
             onClick={() => setAdjustOpen((v) => !v)}
             aria-expanded={adjustOpen}
-            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+            className={`btn-press flex cursor-pointer items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
               adjustOpen
                 ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>Adjust</span>
           </button>
         )}

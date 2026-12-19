@@ -1,4 +1,4 @@
-import { Activity, Compass, Layers, ListTree, Minus, Play, Pause, Plus, RotateCcw, RotateCw, Scissors, SlidersHorizontal, Sparkles, Tag, Info, X } from 'lucide-react';
+import { Compass, Info, ListTree, Minus, Pause, Play, Plus, SlidersHorizontal, X } from 'lucide-react';
 import type { OrganelleInfo } from '../data/organelles';
 import type { ViewMode } from './CellCanvas';
 
@@ -211,10 +211,7 @@ export function MobileControlsSheet({
       {viewMode === 'layers' && (
         <div className="space-y-3">
           <label className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--text-primary)]">
-            <span className="flex items-center gap-2">
-              <Scissors className="h-4 w-4 text-[var(--text-muted)]" />
-              Cutaway
-            </span>
+            <span>Cutaway</span>
             <div className="flex items-center gap-2.5">
               <input
                 type="range"
@@ -232,10 +229,7 @@ export function MobileControlsSheet({
           </label>
 
           <label className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--text-primary)]">
-            <span className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[var(--text-muted)]" />
-              Explode
-            </span>
+            <span>Explode</span>
             <div className="flex items-center gap-2.5">
               <input
                 type="range"
@@ -258,26 +252,24 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onToggleLiveSim}
-          className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-2.5 text-xs font-semibold ${
+          className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-2.5 text-xs font-semibold ${
             liveSim
               ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
           }`}
         >
-          <Activity className="h-3.5 w-3.5" />
           <span>{liveSim ? 'Live Sim: On' : 'Live Sim'}</span>
         </button>
 
         <button
           type="button"
           onClick={onToggleAutoRotate}
-          className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-2.5 text-xs font-semibold ${
+          className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-2.5 text-xs font-semibold ${
             autoRotate
               ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
           }`}
         >
-          <RotateCw className="h-3.5 w-3.5" />
           <span>Orbit</span>
         </button>
 
@@ -285,13 +277,12 @@ export function MobileControlsSheet({
           <button
             type="button"
             onClick={onToggleLabels}
-            className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border py-2.5 text-xs font-semibold ${
+            className={`btn-press flex cursor-pointer items-center justify-center rounded-lg border py-2.5 text-xs font-semibold ${
               showLabels
                 ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
             }`}
           >
-            <Tag className="h-3.5 w-3.5" />
             <span>Labels</span>
           </button>
         )}
@@ -299,9 +290,8 @@ export function MobileControlsSheet({
         <button
           type="button"
           onClick={onResetView}
-          className="btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2.5 text-xs font-medium text-[var(--text-secondary)]"
+          className="btn-press flex cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2.5 text-xs font-medium text-[var(--text-secondary)]"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset</span>
         </button>
       </div>
@@ -312,9 +302,8 @@ export function MobileControlsSheet({
             type="button"
             onClick={onShowAllLayers}
             disabled={!canAddAll}
-            className="btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40"
+            className="btn-press flex cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] py-2 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40"
           >
-            <Layers className="h-3.5 w-3.5" />
             <span>Show all layers</span>
           </button>
           <button
