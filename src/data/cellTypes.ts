@@ -43,7 +43,7 @@ export const CELL_TYPES: CellTypeInfo[] = [
     description:
       'Compact single-celled prokaryote without a nucleus, featuring a capsule, peptidoglycan wall, nucleoid DNA, plasmids, and flagellum.',
     highlights: ['Capsule', 'Cell Wall', 'Nucleoid DNA', 'Plasmids', 'Flagellum'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'neuron',
@@ -54,7 +54,7 @@ export const CELL_TYPES: CellTypeInfo[] = [
     description:
       'Electrically excitable signaling cell with branching dendrites, cell body (soma), myelinated axon, and synaptic terminals.',
     highlights: ['Soma', 'Dendrites', 'Myelin Sheath', 'Nodes of Ranvier', 'Axon Terminals'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'fungal',
@@ -65,7 +65,7 @@ export const CELL_TYPES: CellTypeInfo[] = [
     description:
       'Budding eukaryotic cell encased in a rigid chitin cell wall with a bud scar, prominent vacuole, mitochondria, and lipid droplets.',
     highlights: ['Chitin Wall', 'Bud Scar', 'Daughter Bud', 'Vacuole', 'Lipid Droplets'],
-    ready: false,
+    ready: true,
   },
 ];
 

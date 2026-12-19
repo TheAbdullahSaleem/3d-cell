@@ -23,12 +23,27 @@ import { CellPickerModal } from './components/CellPickerModal';
 import { CELL_TYPE_MAP, type CellTypeId } from './data/cellTypes';
 import { ORGANELLES, ORGANELLE_MAP } from './data/organelles';
 import { PLANT_CELL_ORGANELLES, PLANT_SHELL_IDS } from './data/plantCell';
+import {
+  BACTERIA_ORGANELLES,
+  BACTERIA_SHELL_IDS,
+  FUNGAL_ORGANELLES,
+  FUNGAL_SHELL_IDS,
+  NEURON_ORGANELLES,
+  NEURON_SHELL_IDS,
+} from './data/extraCells';
 import { buildPlantCell } from './three/buildPlantCell';
+import { buildBacterialCell, buildFungalCell, buildNeuronCell } from './three/buildExtraCells';
 
 const SHELL_IDS = new Set(['plasma-membrane', 'cytoplasm']);
 const BUILD_ORDER = ORGANELLES.filter((o) => !SHELL_IDS.has(o.id)).map((o) => o.id);
 const PLANT_BUILD_ORDER = PLANT_CELL_ORGANELLES.filter((o) => !PLANT_SHELL_IDS.has(o.id)).map((o) => o.id);
+const BACTERIA_BUILD_ORDER = BACTERIA_ORGANELLES.filter((o) => !BACTERIA_SHELL_IDS.has(o.id)).map((o) => o.id);
+const NEURON_BUILD_ORDER = NEURON_ORGANELLES.filter((o) => !NEURON_SHELL_IDS.has(o.id)).map((o) => o.id);
+const FUNGAL_BUILD_ORDER = FUNGAL_ORGANELLES.filter((o) => !FUNGAL_SHELL_IDS.has(o.id)).map((o) => o.id);
 const PLANT_ORGANELLE_MAP = new Map(PLANT_CELL_ORGANELLES.map((o) => [o.id, o]));
+const BACTERIA_ORGANELLE_MAP = new Map(BACTERIA_ORGANELLES.map((o) => [o.id, o]));
+const NEURON_ORGANELLE_MAP = new Map(NEURON_ORGANELLES.map((o) => [o.id, o]));
+const FUNGAL_ORGANELLE_MAP = new Map(FUNGAL_ORGANELLES.map((o) => [o.id, o]));
 const ANIMAL_ID_SET = new Set(ORGANELLES.map((o) => o.id));
 
 export function App() {
@@ -64,10 +79,37 @@ export function App() {
   }, [theme]);
 
   const activeCell = CELL_TYPE_MAP.get(cellType) ?? CELL_TYPE_MAP.get('animal')!;
-  const isCellBuilt = cellType === 'animal' || cellType === 'plant';
-  const activeOrganelles = cellType === 'plant' ? PLANT_CELL_ORGANELLES : ORGANELLES;
-  const activeOrganelleMap = cellType === 'plant' ? PLANT_ORGANELLE_MAP : ORGANELLE_MAP;
-  const activeBuildOrder = cellType === 'plant' ? PLANT_BUILD_ORDER : BUILD_ORDER;
+  const isCellBuilt = true;
+  const activeOrganelles =
+    cellType === 'plant'
+      ? PLANT_CELL_ORGANELLES
+      : cellType === 'bacteria'
+        ? BACTERIA_ORGANELLES
+        : cellType === 'neuron'
+          ? NEURON_ORGANELLES
+          : cellType === 'fungal'
+            ? FUNGAL_ORGANELLES
+            : ORGANELLES;
+  const activeOrganelleMap =
+    cellType === 'plant'
+      ? PLANT_ORGANELLE_MAP
+      : cellType === 'bacteria'
+        ? BACTERIA_ORGANELLE_MAP
+        : cellType === 'neuron'
+          ? NEURON_ORGANELLE_MAP
+          : cellType === 'fungal'
+            ? FUNGAL_ORGANELLE_MAP
+            : ORGANELLE_MAP;
+  const activeBuildOrder =
+    cellType === 'plant'
+      ? PLANT_BUILD_ORDER
+      : cellType === 'bacteria'
+        ? BACTERIA_BUILD_ORDER
+        : cellType === 'neuron'
+          ? NEURON_BUILD_ORDER
+          : cellType === 'fungal'
+            ? FUNGAL_BUILD_ORDER
+            : BUILD_ORDER;
 
   const selectedOrganelle = useMemo(
     () => (selectedId ? activeOrganelleMap.get(selectedId) ?? null : null),
@@ -545,6 +587,70 @@ export function App() {
                   if (window.innerWidth < 1024) setMobileSheet('info');
                 }}
               />
+            ) : cellType === 'bacteria' ? (
+              <GenericCellCanvas
+                builderKey="bacteria"
+                viewMode={viewMode}
+                specimenUrl="/models/bacteria-wall.glb"
+                specimenTint={0x6b8e3f}
+                buildCell={buildBacterialCell}
+                organelles={BACTERIA_ORGANELLES}
+                selectedId={selectedId}
+                hoveredId={hoveredId}
+                hiddenIds={hiddenIds}
+                cutaway={cutaway}
+                explode={explode}
+                showLabels={showLabels}
+                autoRotate={autoRotate}
+                focusRequest={focusRequest}
+                onSelect={handleSelect}
+                onHover={setHoveredId}
+                onOpenDetails={() => {
+                  if (window.innerWidth < 1024) setMobileSheet('info');
+                }}
+              />
+            ) : cellType === 'neuron' ? (
+              <GenericCellCanvas
+                builderKey="neuron"
+                viewMode={viewMode}
+                specimenUrl="/models/neuron.glb"
+                specimenTint={0x7f6cb5}
+                buildCell={buildNeuronCell}
+                organelles={NEURON_ORGANELLES}
+                selectedId={selectedId}
+                hoveredId={hoveredId}
+                hiddenIds={hiddenIds}
+                cutaway={cutaway}
+                explode={explode}
+                showLabels={showLabels}
+                autoRotate={autoRotate}
+                focusRequest={focusRequest}
+                onSelect={handleSelect}
+                onHover={setHoveredId}
+                onOpenDetails={() => {
+                  if (window.innerWidth < 1024) setMobileSheet('info');
+                }}
+              />
+            ) : cellType === 'fungal' ? (
+              <GenericCellCanvas
+                builderKey="fungal"
+                viewMode={viewMode}
+                buildCell={buildFungalCell}
+                organelles={FUNGAL_ORGANELLES}
+                selectedId={selectedId}
+                hoveredId={hoveredId}
+                hiddenIds={hiddenIds}
+                cutaway={cutaway}
+                explode={explode}
+                showLabels={showLabels}
+                autoRotate={autoRotate}
+                focusRequest={focusRequest}
+                onSelect={handleSelect}
+                onHover={setHoveredId}
+                onOpenDetails={() => {
+                  if (window.innerWidth < 1024) setMobileSheet('info');
+                }}
+              />
             ) : (
               <CellCanvas
                 viewMode={viewMode}
@@ -814,8 +920,8 @@ export function App() {
           setExplode(0);
           setAutoBuild(false);
           setLiveSim(false);
-          if (nextId === 'plant') {
-            setViewMode('model');
+          if (nextId !== 'animal') {
+            setViewMode(nextId === 'fungal' ? 'layers' : 'model');
           }
         }}
         onClose={() => setCellPickerOpen(false)}
