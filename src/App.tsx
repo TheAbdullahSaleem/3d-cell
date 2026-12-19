@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Box, ChevronLeft, ChevronRight, Compass, Moon, PanelLeft, Sun, X } from 'lucide-react';
+import { ArrowLeft, Box, ChevronLeft, ChevronRight, Compass, Microscope, Moon, PanelLeft, Sun, X } from 'lucide-react';
 import type { FocusRequest, ViewMode } from './components/CellCanvas';
 
 const CellCanvas = lazy(() =>
@@ -258,31 +258,12 @@ export function App() {
               <PanelLeft className="h-4 w-4" />
             </button>
           )}
-          <div className="flex items-center gap-2.5">
-            {/* Bold Geometric Cutaway Cell Logo */}
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] shadow-xs">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-4.5 w-4.5 text-[var(--accent-ink)]"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 2.5a9.5 9.5 0 1 0 9.17 12.02l-2.67-.73A6.75 6.75 0 1 1 12 5.25c1.12 0 2.18.27 3.11.76l1.33-2.43A9.44 9.44 0 0 0 12 2.5Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M18.95 5.05a1.55 1.55 0 1 1 0 3.1 1.55 1.55 0 0 1 0-3.1Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Zm0 2.35a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z"
-                  fill="currentColor"
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </div>
+          <div className="flex items-center gap-2">
+            <Microscope
+              className="h-4.5 w-4.5 shrink-0 text-[var(--text-primary)]"
+              strokeWidth={1.9}
+              aria-hidden="true"
+            />
             <div className="flex items-baseline gap-1.5">
               <h1 className="text-xs font-bold tracking-tight text-[var(--text-primary)] sm:text-sm">
                 Animal Cell
