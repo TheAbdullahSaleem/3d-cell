@@ -154,6 +154,7 @@ export function OrganelleViewer({
     const gltfLoader = new GLTFLoader();
     let mitoCache: THREE.Object3D | null = null;
     let membraneCache: THREE.Object3D | null = null;
+    let dnaCache: THREE.Object3D | null = null;
     let currentBuilt: BuiltOrganelleDetail | null = null;
     let disposed = false;
 
@@ -163,7 +164,7 @@ export function OrganelleViewer({
         currentBuilt.dispose();
         currentBuilt = null;
       }
-      currentBuilt = buildOrganelleDetail(id, mitoCache, membraneCache);
+      currentBuilt = buildOrganelleDetail(id, mitoCache, membraneCache, dnaCache);
       scene.add(currentBuilt.root);
       cameraGoal.active = false;
       camera.position.copy(DEFAULT_POS);
@@ -201,6 +202,23 @@ export function OrganelleViewer({
             setLoadingExt(false);
             if (stateRef.current.organelleId === 'plasma-membrane') {
               mountDetail('plasma-membrane');
+            }
+          },
+          undefined,
+          () => {
+            if (!disposed) setLoadingExt(false);
+          }
+        );
+      } else if (id === 'nucleus' && !dnaCache) {
+        setLoadingExt(true);
+        gltfLoader.load(
+          '/models/dna-helix.glb',
+          (gltf) => {
+            if (disposed) return;
+            dnaCache = gltf.scene;
+            setLoadingExt(false);
+            if (stateRef.current.organelleId === 'nucleus') {
+              mountDetail('nucleus');
             }
           },
           undefined,
