@@ -1,13 +1,20 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import type { OrganelleInfo } from '../data/organelles';
 import type { BuiltGenericCell } from '../three/buildPlantCell';
+import type { ViewMode } from './CellCanvas';
 
 interface GenericCellCanvasProps {
   builderKey: string;
+  viewMode: ViewMode;
+  specimenUrl?: string;
+  specimenTint?: number;
+  specimenRotation?: [number, number, number];
   buildCell: () => BuiltGenericCell;
   organelles: OrganelleInfo[];
   selectedId: string | null;
@@ -25,6 +32,10 @@ interface GenericCellCanvasProps {
 
 export function GenericCellCanvas({
   builderKey,
+  viewMode,
+  specimenUrl,
+  specimenTint,
+  specimenRotation,
   buildCell,
   organelles,
   selectedId,
@@ -43,13 +54,19 @@ export function GenericCellCanvas({
   const labelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const builtRef = useRef<BuiltGenericCell | null>(null);
   const zoomActionRef = useRef<((dir: 'in' | 'out' | 'fit') => void) | null>(null);
+  const [loadProgress, setLoadProgress] = useState<number | null>(null);
   const flyRef = useRef<{ pos: THREE.Vector3; target: THREE.Vector3; active: boolean }>({
-    pos: new THREE.Vector3(0, 4, 17),
-    target: new THREE.Vector3(),
+    pos: new THREE.Vector3(0.4, 2.8, 17.8),
+    target: new THREE.Vector3(-1.35, -0.05, 0),
     active: false,
   });
 
+  const rotX = specimenRotation?.[0] ?? 0;
+  const rotY = specimenRotation?.[1] ?? 0;
+  const rotZ = specimenRotation?.[2] ?? 0;
+
   const propsRef = useRef({
+    viewMode,
     organelles,
     selectedId,
     hoveredId,
@@ -62,6 +79,7 @@ export function GenericCellCanvas({
     onHover,
   });
   propsRef.current = {
+    viewMode,
     organelles,
     selectedId,
     hoveredId,
@@ -126,6 +144,66 @@ export function GenericCellCanvas({
     const built = buildCell();
     builtRef.current = built;
     scene.add(built.root);
+
+    // Optional high-detail realistic GLB specimen for "3D Specimen" mode
+    const specimenGroup = new THREE.Group();
+    scene.add(specimenGroup);
+    let specimenLoaded = false;
+    let disposed = false;
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('/draco/');
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    if (specimenUrl) {
+      setLoadProgress(10);
+      gltfLoader.load(
+        specimenUrl,
+        (gltf) => {
+          if (disposed) return;
+          const model = gltf.scene;
+          // Auto-center and normalize scale to ~10.2 units across
+          model.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+          const scale = 10.2 / maxDim;
+          model.scale.setScalar(scale);
+          model.position.copy(center).multiplyScalar(-scale);
+
+          if (specimenTint !== undefined) {
+            model.traverse((obj) => {
+              if (obj instanceof THREE.Mesh) {
+                const mat = obj.material as THREE.MeshStandardMaterial;
+                if (!mat || !mat.map) {
+                  obj.material = new THREE.MeshPhysicalMaterial({
+                    color: specimenTint,
+                    roughness: 0.38,
+                    metalness: 0.04,
+                    clearcoat: 0.35,
+                  });
+                }
+              }
+            });
+          }
+
+          specimenGroup.add(model);
+          specimenGroup.rotation.set(rotX, rotY, rotZ);
+          specimenLoaded = true;
+          setLoadProgress(null);
+        },
+        (evt) => {
+          if (disposed) return;
+          if (evt.lengthComputable && evt.total > 0) {
+            setLoadProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
+          }
+        },
+        () => {
+          if (!disposed) setLoadProgress(null);
+        }
+      );
+    }
 
     const cancelFly = () => {
       flyRef.current.active = false;
@@ -206,6 +284,7 @@ export function GenericCellCanvas({
       rafId = requestAnimationFrame(loop);
       const elapsed = clock.getElapsedTime();
       const {
+        viewMode: mode,
         organelles: list,
         selectedId: selId,
         hoveredId: hovId,
@@ -215,6 +294,10 @@ export function GenericCellCanvas({
         showLabels: showLbl,
         autoRotate: autoRot,
       } = propsRef.current;
+
+      const showSpecimen = mode === 'model' && specimenLoaded;
+      specimenGroup.visible = showSpecimen;
+      built.root.visible = !showSpecimen;
 
       controls.autoRotate = autoRot;
       controls.autoRotateSpeed = 0.85;
@@ -258,7 +341,8 @@ export function GenericCellCanvas({
       for (const org of list) {
         const el = labelRefs.current.get(org.id);
         if (!el) continue;
-        const visible = !hid.has(org.id) && (showLbl || selId === org.id || hovId === org.id);
+        const visible =
+          !showSpecimen && !hid.has(org.id) && (showLbl || selId === org.id || hovId === org.id);
         if (!visible) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
@@ -285,12 +369,22 @@ export function GenericCellCanvas({
     loop();
 
     return () => {
+      disposed = true;
+      setLoadProgress(null);
       cancelAnimationFrame(rafId);
       ro.disconnect();
       controls.removeEventListener('start', cancelFly);
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       controls.dispose();
+      dracoLoader.dispose();
+      specimenGroup.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry?.dispose();
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => m?.dispose());
+        }
+      });
       built.dispose();
       envTex.dispose();
       pmrem.dispose();
@@ -299,7 +393,7 @@ export function GenericCellCanvas({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [builderKey]);
+  }, [builderKey, specimenUrl, specimenTint, rotX, rotY, rotZ]);
 
   // Smooth camera focus when user clicks Focus or selects from sidebar
   useEffect(() => {
@@ -316,6 +410,24 @@ export function GenericCellCanvas({
 
   return (
     <div ref={containerRef} className="studio-canvas-bg relative h-full w-full overflow-hidden">
+      {loadProgress !== null && viewMode === 'model' && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div className="panel-surface flex w-56 flex-col gap-2 rounded-md px-4 py-3 text-xs font-medium text-[var(--text-primary)]">
+            <div className="flex items-center justify-between">
+              <span>Loading 3D specimen</span>
+              <span className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
+                {loadProgress}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-all duration-150"
+                style={{ width: `${loadProgress}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
       {/* Floating Zoom Controls */}
       <div className="panel-surface absolute bottom-16 right-3 z-10 flex flex-col overflow-hidden rounded-md lg:bottom-4 lg:right-4">
         <button

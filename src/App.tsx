@@ -526,6 +526,9 @@ export function App() {
             ) : cellType === 'plant' ? (
               <GenericCellCanvas
                 builderKey="plant"
+                viewMode={viewMode}
+                specimenUrl="/models/plant-cell.glb"
+                specimenRotation={[0, -Math.PI / 2, 0]}
                 buildCell={buildPlantCell}
                 organelles={PLANT_CELL_ORGANELLES}
                 selectedId={selectedId}
@@ -813,7 +816,7 @@ export function App() {
           setAutoBuild(false);
           setLiveSim(false);
           if (nextId === 'plant') {
-            setViewMode('layers');
+            setViewMode('model');
           }
         }}
         onClose={() => setCellPickerOpen(false)}
