@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Box, ChevronLeft, ChevronRight, Compass, Microscope, Moon, PanelLeft, Sun, X } from 'lucide-react';
+import { ArrowLeft, Box, ChevronLeft, ChevronRight, Compass, Moon, PanelLeft, Sun, X } from 'lucide-react';
 import type { FocusRequest, ViewMode } from './components/CellCanvas';
 
 const CellCanvas = lazy(() =>
@@ -259,10 +259,10 @@ export function App() {
             </button>
           )}
           <div className="flex items-center gap-2">
-            <Microscope
-              className="h-4.5 w-4.5 shrink-0 text-[var(--text-primary)]"
-              strokeWidth={1.9}
-              aria-hidden="true"
+            <img
+              src="/logo.png"
+              alt="Animal Cell logo"
+              className="h-7 w-7 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover shadow-xs"
             />
             <div className="flex items-baseline gap-1.5">
               <h1 className="text-xs font-bold tracking-tight text-[var(--text-primary)] sm:text-sm">
