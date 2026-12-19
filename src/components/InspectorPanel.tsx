@@ -7,6 +7,7 @@ interface InspectorPanelProps {
   isIsolated: boolean;
   isInspectingModel: boolean;
   selectedSubpartId: string | null;
+  canOpenLab?: boolean;
   onFocus: () => void;
   onToggleIsolate: () => void;
   onExploreModel: () => void;
@@ -20,6 +21,7 @@ export function InspectorPanel({
   isIsolated,
   isInspectingModel,
   selectedSubpartId,
+  canOpenLab = true,
   onFocus,
   onToggleIsolate,
   onExploreModel,
@@ -221,13 +223,15 @@ export function InspectorPanel({
       <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] px-4 py-2.5">
         {!isInspectingModel ? (
           <>
-            <button
-              type="button"
-              onClick={onExploreModel}
-              className="btn-press flex w-full cursor-pointer items-center justify-center rounded-sm bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
-            >
-              <span>Open in Organelle Lab</span>
-            </button>
+            {canOpenLab && (
+              <button
+                type="button"
+                onClick={onExploreModel}
+                className="btn-press flex w-full cursor-pointer items-center justify-center rounded-sm bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+              >
+                <span>Open in Organelle Lab</span>
+              </button>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"

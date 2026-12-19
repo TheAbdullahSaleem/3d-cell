@@ -32,7 +32,7 @@ export const CELL_TYPES: CellTypeInfo[] = [
     description:
       'Rigid cellulose-walled photosynthetic cell dominated by a large central vacuole, green chloroplasts, and plasmodesmata.',
     highlights: ['Cell Wall', 'Chloroplasts', 'Central Vacuole', 'Plasmodesmata'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'bacteria',

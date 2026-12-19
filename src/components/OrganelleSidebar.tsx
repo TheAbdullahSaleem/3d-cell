@@ -3,6 +3,7 @@ import { Eye, EyeOff, PanelLeftClose, Search, X } from 'lucide-react';
 import { ORGANELLES, type OrganelleCategory, type OrganelleInfo } from '../data/organelles';
 
 interface OrganelleSidebarProps {
+  organelles?: OrganelleInfo[];
   selectedId: string | null;
   hiddenIds: Set<string>;
   isOpen: boolean;
@@ -22,6 +23,7 @@ const CATEGORY_ORDER: OrganelleCategory[] = [
 ];
 
 export function OrganelleSidebar({
+  organelles = ORGANELLES,
   selectedId,
   hiddenIds,
   isOpen,
@@ -36,13 +38,13 @@ export function OrganelleSidebar({
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = q
-      ? ORGANELLES.filter(
+      ? organelles.filter(
           (o) =>
             o.name.toLowerCase().includes(q) ||
             o.category.toLowerCase().includes(q) ||
             o.summary.toLowerCase().includes(q)
         )
-      : ORGANELLES;
+      : organelles;
 
     const map = new Map<OrganelleCategory, OrganelleInfo[]>();
     for (const cat of CATEGORY_ORDER) {
@@ -50,7 +52,7 @@ export function OrganelleSidebar({
       if (items.length > 0) map.set(cat, items);
     }
     return map;
-  }, [query]);
+  }, [organelles, query]);
 
   if (!isOpen) return null;
 
@@ -68,7 +70,7 @@ export function OrganelleSidebar({
             Structures
           </span>
           <span className="font-mono-tech rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-            {ORGANELLES.length - hiddenIds.size}/{ORGANELLES.length}
+            {organelles.length - hiddenIds.size}/{organelles.length}
           </span>
         </div>
         <div className="flex items-center gap-1">

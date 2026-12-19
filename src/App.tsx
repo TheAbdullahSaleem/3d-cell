@@ -8,6 +8,9 @@ const CellCanvas = lazy(() =>
 const OrganelleViewer = lazy(() =>
   import('./components/OrganelleViewer').then((m) => ({ default: m.OrganelleViewer }))
 );
+const GenericCellCanvas = lazy(() =>
+  import('./components/GenericCellCanvas').then((m) => ({ default: m.GenericCellCanvas }))
+);
 import { ControlDock } from './components/ControlDock';
 import { InspectorPanel } from './components/InspectorPanel';
 import {
@@ -19,9 +22,14 @@ import { OrganelleSidebar } from './components/OrganelleSidebar';
 import { CellPickerModal } from './components/CellPickerModal';
 import { CELL_TYPE_MAP, type CellTypeId } from './data/cellTypes';
 import { ORGANELLES, ORGANELLE_MAP } from './data/organelles';
+import { PLANT_CELL_ORGANELLES, PLANT_SHELL_IDS } from './data/plantCell';
+import { buildPlantCell } from './three/buildPlantCell';
 
 const SHELL_IDS = new Set(['plasma-membrane', 'cytoplasm']);
 const BUILD_ORDER = ORGANELLES.filter((o) => !SHELL_IDS.has(o.id)).map((o) => o.id);
+const PLANT_BUILD_ORDER = PLANT_CELL_ORGANELLES.filter((o) => !PLANT_SHELL_IDS.has(o.id)).map((o) => o.id);
+const PLANT_ORGANELLE_MAP = new Map(PLANT_CELL_ORGANELLES.map((o) => [o.id, o]));
+const ANIMAL_ID_SET = new Set(ORGANELLES.map((o) => o.id));
 
 export function App() {
   const [cellType, setCellType] = useState<CellTypeId>('animal');
@@ -56,16 +64,20 @@ export function App() {
   }, [theme]);
 
   const activeCell = CELL_TYPE_MAP.get(cellType) ?? CELL_TYPE_MAP.get('animal')!;
+  const isCellBuilt = cellType === 'animal' || cellType === 'plant';
+  const activeOrganelles = cellType === 'plant' ? PLANT_CELL_ORGANELLES : ORGANELLES;
+  const activeOrganelleMap = cellType === 'plant' ? PLANT_ORGANELLE_MAP : ORGANELLE_MAP;
+  const activeBuildOrder = cellType === 'plant' ? PLANT_BUILD_ORDER : BUILD_ORDER;
 
   const selectedOrganelle = useMemo(
-    () => (selectedId ? ORGANELLE_MAP.get(selectedId) ?? null : null),
-    [selectedId]
+    () => (selectedId ? activeOrganelleMap.get(selectedId) ?? null : null),
+    [selectedId, activeOrganelleMap]
   );
 
   const isIsolated = useMemo(() => {
     if (!selectedId) return false;
-    return hiddenIds.size === ORGANELLES.length - 1 && !hiddenIds.has(selectedId);
-  }, [hiddenIds, selectedId]);
+    return hiddenIds.size === activeOrganelles.length - 1 && !hiddenIds.has(selectedId);
+  }, [hiddenIds, selectedId, activeOrganelles.length]);
 
   const flyTo = useCallback((id: string | null) => {
     setFocusRequest((prev) => ({ organelleId: id, nonce: prev.nonce + 1 }));
@@ -110,21 +122,21 @@ export function App() {
 
   const handleResetToShell = useCallback(() => {
     setAutoBuild(false);
-    setHiddenIds(new Set(BUILD_ORDER));
+    setHiddenIds(new Set(activeBuildOrder));
     setSelectedId(null);
-  }, []);
+  }, [activeBuildOrder]);
 
   const nextToAddId = useMemo(
-    () => BUILD_ORDER.find((id) => hiddenIds.has(id)) ?? null,
-    [hiddenIds]
+    () => activeBuildOrder.find((id) => hiddenIds.has(id)) ?? null,
+    [hiddenIds, activeBuildOrder]
   );
 
   const lastAddedId = useMemo(() => {
-    for (let i = BUILD_ORDER.length - 1; i >= 0; i--) {
-      if (!hiddenIds.has(BUILD_ORDER[i])) return BUILD_ORDER[i];
+    for (let i = activeBuildOrder.length - 1; i >= 0; i--) {
+      if (!hiddenIds.has(activeBuildOrder[i])) return activeBuildOrder[i];
     }
     return null;
-  }, [hiddenIds]);
+  }, [hiddenIds, activeBuildOrder]);
 
   const handleAddNextLayer = useCallback(() => {
     if (!nextToAddId) {
@@ -167,18 +179,18 @@ export function App() {
       setHiddenIds(new Set());
     } else {
       setHiddenIds(
-        new Set(ORGANELLES.filter((o) => o.id !== selectedId).map((o) => o.id))
+        new Set(activeOrganelles.filter((o) => o.id !== selectedId).map((o) => o.id))
       );
       flyTo(selectedId);
     }
-  }, [isIsolated, selectedId, flyTo]);
+  }, [isIsolated, selectedId, flyTo, activeOrganelles]);
 
   const handleResetView = useCallback(() => {
     setAutoBuild(false);
     setLiveSim(false);
     setInspectedOrganelleId(null);
     setSelectedSubpartId(null);
-    setHiddenIds(viewMode === 'layers' ? new Set(BUILD_ORDER) : new Set());
+    setHiddenIds(viewMode === 'layers' ? new Set(activeBuildOrder) : new Set());
     setCutaway(0.62);
     setExplode(0);
     setAutoRotate(false);
@@ -186,18 +198,18 @@ export function App() {
     setSelectedId(null);
     setMobileSheet('none');
     flyTo(null);
-  }, [flyTo, viewMode]);
+  }, [flyTo, viewMode, activeBuildOrder]);
 
   const handleToggleLiveSim = useCallback(() => {
     setLiveSim((prev) => {
       const next = !prev;
       if (next) {
         setViewMode('layers');
-        setHiddenIds((cur) => (cur.size >= BUILD_ORDER.length ? new Set() : cur));
+        setHiddenIds((cur) => (cur.size >= activeBuildOrder.length ? new Set() : cur));
       }
       return next;
     });
-  }, []);
+  }, [activeBuildOrder.length]);
 
   const startTour = useCallback(() => {
     setViewMode('layers');
@@ -207,21 +219,21 @@ export function App() {
     setAutoRotate(false);
     setTourIndex(0);
     setMobileSheet('none');
-    const first = ORGANELLES[0];
+    const first = activeOrganelles[0];
     setSelectedId(first.id);
     flyTo(first.id);
-  }, [flyTo]);
+  }, [flyTo, activeOrganelles]);
 
   const stepTour = useCallback(
     (delta: number) => {
       if (tourIndex === null) return;
-      const nextIdx = (tourIndex + delta + ORGANELLES.length) % ORGANELLES.length;
+      const nextIdx = (tourIndex + delta + activeOrganelles.length) % activeOrganelles.length;
       setTourIndex(nextIdx);
-      const org = ORGANELLES[nextIdx];
+      const org = activeOrganelles[nextIdx];
       setSelectedId(org.id);
       flyTo(org.id);
     },
-    [tourIndex, flyTo]
+    [tourIndex, flyTo, activeOrganelles]
   );
 
   useEffect(() => {
@@ -416,10 +428,11 @@ export function App() {
       {/* Main Workspace (full-bleed viewport) */}
       <div className="relative flex min-h-0 flex-1">
         {/* Desktop Floating Left Rail */}
-        {cellType === 'animal' && !inspectedOrganelleId && (
+        {isCellBuilt && !inspectedOrganelleId && (
           <div className="pointer-events-none absolute bottom-20 left-4 top-16 z-20 hidden lg:flex">
             <div className="pointer-events-auto flex max-h-full">
               <OrganelleSidebar
+                organelles={activeOrganelles}
                 selectedId={selectedId}
                 hiddenIds={hiddenIds}
                 isOpen={sidebarOpen}
@@ -435,7 +448,7 @@ export function App() {
 
         {/* Center 3D Viewport: Cell Viewer OR Dedicated Organelle Viewer */}
         <main className="relative h-full w-full min-w-0 flex-1">
-          {cellType !== 'animal' ? (
+          {!isCellBuilt ? (
             <div className="studio-canvas-bg flex h-full w-full items-center justify-center p-6">
               <div className="panel-surface flex max-w-md flex-col items-start gap-3 rounded-md p-6">
                 <div className="flex w-full items-center justify-between gap-2">
@@ -510,6 +523,25 @@ export function App() {
                   setSelectedSubpartId(null);
                 }}
               />
+            ) : cellType === 'plant' ? (
+              <GenericCellCanvas
+                builderKey="plant"
+                buildCell={buildPlantCell}
+                organelles={PLANT_CELL_ORGANELLES}
+                selectedId={selectedId}
+                hoveredId={hoveredId}
+                hiddenIds={hiddenIds}
+                cutaway={cutaway}
+                explode={explode}
+                showLabels={showLabels}
+                autoRotate={autoRotate}
+                focusRequest={focusRequest}
+                onSelect={handleSelect}
+                onHover={setHoveredId}
+                onOpenDetails={() => {
+                  if (window.innerWidth < 1024) setMobileSheet('info');
+                }}
+              />
             ) : (
               <CellCanvas
                 viewMode={viewMode}
@@ -548,7 +580,10 @@ export function App() {
           )}
 
           {/* Quick-open pill when an organelle is selected in Dissect Layers */}
-          {cellType === 'animal' && !inspectedOrganelleId && selectedOrganelle && (
+          {isCellBuilt &&
+            !inspectedOrganelleId &&
+            selectedOrganelle &&
+            ANIMAL_ID_SET.has(selectedOrganelle.id) && (
             <div
               className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 ${
                 liveSim ? 'top-26' : 'top-16'
@@ -570,7 +605,7 @@ export function App() {
         </main>
 
         {/* Desktop Floating Right Inspector */}
-        {cellType === 'animal' && selectedOrganelle && (
+        {isCellBuilt && selectedOrganelle && (
           <div className="pointer-events-none absolute bottom-36 right-4 top-16 z-20 hidden lg:flex">
             <div className="pointer-events-auto flex max-h-full">
               <InspectorPanel
@@ -578,6 +613,7 @@ export function App() {
               isIsolated={isIsolated}
               isInspectingModel={inspectedOrganelleId === selectedOrganelle.id}
               selectedSubpartId={selectedSubpartId}
+              canOpenLab={ANIMAL_ID_SET.has(selectedOrganelle.id)}
               onFocus={() => flyTo(selectedOrganelle.id)}
               onToggleIsolate={handleToggleIsolate}
               onExploreModel={() => {
@@ -604,6 +640,7 @@ export function App() {
           <div className="absolute inset-x-0 bottom-0 z-20 lg:hidden">
             {mobileSheet === 'structures' && (
               <OrganelleSidebar
+                organelles={activeOrganelles}
                 selectedId={selectedId}
                 hiddenIds={hiddenIds}
                 isOpen={true}
@@ -622,6 +659,7 @@ export function App() {
                   isIsolated={isIsolated}
                   isInspectingModel={inspectedOrganelleId === selectedOrganelle.id}
                   selectedSubpartId={selectedSubpartId}
+                  canOpenLab={ANIMAL_ID_SET.has(selectedOrganelle.id)}
                   onFocus={() => {
                     flyTo(selectedOrganelle.id);
                     setMobileSheet('none');
@@ -690,7 +728,7 @@ export function App() {
       </div>
 
       {/* Desktop Unified Bottom Bar (hidden when OrganelleViewer has its own bar) */}
-      {cellType === 'animal' && !inspectedOrganelleId && (
+      {isCellBuilt && !inspectedOrganelleId && (
         <ControlDock
         viewMode={viewMode}
         cutaway={cutaway}
@@ -698,10 +736,10 @@ export function App() {
         showLabels={showLabels}
         autoRotate={autoRotate}
         liveSim={liveSim}
-        visibleLayerCount={ORGANELLES.length - hiddenIds.size}
-        totalLayerCount={ORGANELLES.length}
+        visibleLayerCount={activeOrganelles.length - hiddenIds.size}
+        totalLayerCount={activeOrganelles.length}
         nextOrganelleName={
-          nextToAddId ? ORGANELLE_MAP.get(nextToAddId)?.name ?? null : null
+          nextToAddId ? activeOrganelleMap.get(nextToAddId)?.name ?? null : null
         }
         canRemoveLast={Boolean(lastAddedId)}
         autoBuild={autoBuild}
@@ -724,7 +762,7 @@ export function App() {
         onRemoveLastLayer={handleRemoveLastLayer}
         onToggleAutoBuild={() => {
           if (!nextToAddId) {
-            setHiddenIds(new Set(BUILD_ORDER));
+            setHiddenIds(new Set(activeBuildOrder));
             setSelectedId(null);
           }
           setAutoBuild((v) => !v);
@@ -739,10 +777,10 @@ export function App() {
         viewMode={viewMode}
         activeSheet={mobileSheet}
         selectedOrganelle={selectedOrganelle}
-        visibleLayerCount={ORGANELLES.length - hiddenIds.size}
-        totalLayerCount={ORGANELLES.length}
+        visibleLayerCount={activeOrganelles.length - hiddenIds.size}
+        totalLayerCount={activeOrganelles.length}
         nextOrganelleName={
-          nextToAddId ? ORGANELLE_MAP.get(nextToAddId)?.name ?? null : null
+          nextToAddId ? activeOrganelleMap.get(nextToAddId)?.name ?? null : null
         }
         canRemoveLast={Boolean(lastAddedId)}
         autoBuild={autoBuild}
@@ -752,7 +790,7 @@ export function App() {
         onRemoveLastLayer={handleRemoveLastLayer}
         onToggleAutoBuild={() => {
           if (!nextToAddId) {
-            setHiddenIds(new Set(BUILD_ORDER));
+            setHiddenIds(new Set(activeBuildOrder));
             setSelectedId(null);
           }
           setAutoBuild((v) => !v);
@@ -769,6 +807,14 @@ export function App() {
           setSelectedId(null);
           setTourIndex(null);
           setMobileSheet('none');
+          setHiddenIds(new Set());
+          setCutaway(0.55);
+          setExplode(0);
+          setAutoBuild(false);
+          setLiveSim(false);
+          if (nextId === 'plant') {
+            setViewMode('layers');
+          }
         }}
         onClose={() => setCellPickerOpen(false)}
       />
