@@ -177,11 +177,19 @@ export function GenericCellCanvas({
               if (obj instanceof THREE.Mesh) {
                 const mat = obj.material as THREE.MeshStandardMaterial;
                 if (!mat || !mat.map) {
+                  // NIH 3D STL-converted GLBs often lack normals or carry dark vertex colors
+                  if (obj.geometry.attributes.color) {
+                    obj.geometry.deleteAttribute('color');
+                  }
+                  if (!obj.geometry.attributes.normal) {
+                    obj.geometry.computeVertexNormals();
+                  }
                   obj.material = new THREE.MeshPhysicalMaterial({
                     color: specimenTint,
-                    roughness: 0.38,
-                    metalness: 0.04,
+                    roughness: 0.42,
+                    metalness: 0.05,
                     clearcoat: 0.35,
+                    side: THREE.DoubleSide,
                   });
                 }
               }
