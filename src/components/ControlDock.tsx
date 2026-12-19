@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Minus,
@@ -7,6 +8,7 @@ import {
   RotateCcw,
   RotateCw,
   Scissors,
+  SlidersHorizontal,
   Sparkles,
   Tag,
 } from 'lucide-react';
@@ -61,171 +63,248 @@ export function ControlDock({
   onShowAllLayers,
   onResetToShell,
 }: ControlDockProps) {
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const dockRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!adjustOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
+        setAdjustOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onDown);
+    return () => window.removeEventListener('pointerdown', onDown);
+  }, [adjustOpen]);
+
   return (
-    <footer className="chrome-bar hidden flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-5 py-2 lg:flex">
-      {/* Left: 1-by-1 Layer Builder (in Dissect Layers) or Specimen hint */}
-      {viewMode === 'layers' ? (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono-tech mr-1 text-[11px] font-medium text-stone-600">
-            {visibleLayerCount}/{totalLayerCount}
-          </span>
-          <button
-            type="button"
-            onClick={onRemoveLastLayer}
-            disabled={!canRemoveLast}
-            aria-label="Remove last organelle"
-            className="btn-press cursor-pointer rounded-lg p-1.5 text-stone-700 hover:bg-stone-900/6 disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <Minus className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onAddNextLayer}
-            disabled={!nextOrganelleName}
-            className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg bg-stone-900 px-2.5 py-1.5 text-xs font-semibold text-stone-50 hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span className="max-w-[160px] truncate">
-              {nextOrganelleName ? `Add ${nextOrganelleName}` : 'All added'}
+    <div
+      ref={dockRef}
+      className="relative hidden flex-col items-center lg:flex"
+    >
+      {/* Floating Adjust Popover (Cutaway, Explode, Labels, Orbit, Shell, Reset) */}
+      {adjustOpen && (
+        <div className="panel-surface animate-panel-in mb-2.5 w-76 rounded-2xl p-3.5">
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="text-xs font-semibold text-stone-900">
+              Viewport &amp; Dissection
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={onToggleAutoBuild}
-            aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build one by one'}
-            className={`btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium ${
-              autoBuild
-                ? 'bg-amber-700 text-white'
-                : 'text-stone-700 hover:bg-stone-900/6'
-            }`}
-          >
-            {autoBuild ? (
-              <Pause className="h-3.5 w-3.5" />
-            ) : (
-              <Play className="h-3.5 w-3.5" />
+            <button
+              type="button"
+              onClick={onResetView}
+              className="btn-press flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-stone-600 hover:bg-stone-900/6 hover:text-stone-900"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Reset all</span>
+            </button>
+          </div>
+
+          {viewMode === 'layers' && (
+            <div className="mb-3 space-y-2.5 border-b border-stone-900/8 pb-3">
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
+                <span className="flex items-center gap-1.5">
+                  <Scissors className="h-3.5 w-3.5 text-stone-500" />
+                  Cutaway
+                </span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={cutaway}
+                    onChange={(e) => onCutawayChange(parseFloat(e.target.value))}
+                    aria-label="Cutaway cross-section"
+                    className="studio-slider w-24"
+                  />
+                  <span className="font-mono-tech w-8 text-right text-[11px] text-stone-500">
+                    {Math.round(cutaway * 100)}%
+                  </span>
+                </div>
+              </label>
+
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-stone-500" />
+                  Explode
+                </span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={explode}
+                    onChange={(e) => onExplodeChange(parseFloat(e.target.value))}
+                    aria-label="Explode cell layers"
+                    className="studio-slider w-24"
+                  />
+                  <span className="font-mono-tech w-8 text-right text-[11px] text-stone-500">
+                    {Math.round(explode * 100)}%
+                  </span>
+                </div>
+              </label>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-1.5">
+            {viewMode === 'layers' && (
+              <button
+                type="button"
+                onClick={onToggleLabels}
+                aria-pressed={showLabels}
+                className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-1.5 text-xs font-medium ${
+                  showLabels
+                    ? 'border-stone-900 bg-stone-900 text-white'
+                    : 'border-stone-900/10 bg-white text-stone-700 hover:bg-stone-50'
+                }`}
+              >
+                <Tag className="h-3.5 w-3.5" />
+                <span>All Labels</span>
+              </button>
             )}
-            <span className="hidden sm:inline">{autoBuild ? 'Pause' : 'Auto'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onShowAllLayers}
-            disabled={!nextOrganelleName}
-            className="btn-press cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-900/6 disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            All
-          </button>
-          <button
-            type="button"
-            onClick={onResetToShell}
-            disabled={!canRemoveLast}
-            className="btn-press cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-900/6 disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            Shell
-          </button>
-        </div>
-      ) : (
-        <div className="hidden text-xs text-stone-500 sm:block">
-          Drag to orbit &middot; Scroll to zoom &middot; Switch to{' '}
-          <span className="font-medium text-stone-800">Dissect Layers</span> to inspect
-          organelles 1-by-1
-        </div>
-      )}
-
-      {/* Right: Sliders & Viewport Controls */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        {viewMode === 'layers' && (
-          <>
-            <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
-              <Scissors className="h-3.5 w-3.5 text-stone-500" />
-              <span className="hidden md:inline">Cutaway</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={cutaway}
-                onChange={(e) => onCutawayChange(parseFloat(e.target.value))}
-                aria-label="Cutaway cross-section"
-                className="studio-slider w-16 sm:w-20"
-              />
-              <span className="font-mono-tech w-7 text-right text-[11px] text-stone-500">
-                {Math.round(cutaway * 100)}%
-              </span>
-            </label>
-
-            <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
-              <Sparkles className="h-3.5 w-3.5 text-stone-500" />
-              <span className="hidden md:inline">Explode</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={explode}
-                onChange={(e) => onExplodeChange(parseFloat(e.target.value))}
-                aria-label="Explode cell layers"
-                className="studio-slider w-16 sm:w-20"
-              />
-              <span className="font-mono-tech w-7 text-right text-[11px] text-stone-500">
-                {Math.round(explode * 100)}%
-              </span>
-            </label>
-
-            <div className="hidden h-4 w-px bg-stone-900/10 sm:block" />
 
             <button
               type="button"
-              onClick={onToggleLabels}
-              aria-pressed={showLabels}
-              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium ${
-                showLabels
-                  ? 'bg-stone-900 text-stone-50'
+              onClick={onToggleAutoRotate}
+              aria-pressed={autoRotate}
+              className={`btn-press flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-1.5 text-xs font-medium ${
+                autoRotate
+                  ? 'border-stone-900 bg-stone-900 text-white'
+                  : 'border-stone-900/10 bg-white text-stone-700 hover:bg-stone-50'
+              }`}
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>Auto-Orbit</span>
+            </button>
+
+            {viewMode === 'layers' && (
+              <>
+                <button
+                  type="button"
+                  onClick={onShowAllLayers}
+                  disabled={!nextOrganelleName}
+                  className="btn-press cursor-pointer rounded-xl border border-stone-900/10 bg-white py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40"
+                >
+                  Show all 14
+                </button>
+                <button
+                  type="button"
+                  onClick={onResetToShell}
+                  disabled={!canRemoveLast}
+                  className="btn-press cursor-pointer rounded-xl border border-stone-900/10 bg-white py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40"
+                >
+                  Shell only
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Compact Floating Bottom Pill */}
+      <div className="panel-surface flex items-center gap-1.5 rounded-2xl px-2.5 py-1.5">
+        {viewMode === 'layers' ? (
+          <>
+            <span className="font-mono-tech px-2 text-[11px] font-medium text-stone-500">
+              {visibleLayerCount}/{totalLayerCount}
+            </span>
+            <button
+              type="button"
+              onClick={onRemoveLastLayer}
+              disabled={!canRemoveLast}
+              aria-label="Remove last organelle"
+              className="btn-press cursor-pointer rounded-xl p-1.5 text-stone-700 hover:bg-stone-900/6 disabled:opacity-35"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onAddNextLayer}
+              disabled={!nextOrganelleName}
+              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-40"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="max-w-[170px] truncate">
+                {nextOrganelleName ? `Add ${nextOrganelleName}` : 'All added'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleAutoBuild}
+              aria-label={autoBuild ? 'Pause auto-build' : 'Auto-build'}
+              className={`btn-press flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+                autoBuild
+                  ? 'bg-amber-700 text-white'
                   : 'text-stone-700 hover:bg-stone-900/6'
               }`}
             >
-              <Tag className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Labels</span>
+              {autoBuild ? (
+                <Pause className="h-3.5 w-3.5" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              <span>{autoBuild ? 'Pause' : 'Auto'}</span>
+            </button>
+
+            <div className="mx-0.5 h-4 w-px bg-stone-900/10" />
+
+            <button
+              type="button"
+              onClick={onToggleLiveSim}
+              aria-pressed={liveSim}
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+                liveSim
+                  ? 'bg-amber-700 text-white'
+                  : 'text-stone-700 hover:bg-stone-900/6'
+              }`}
+            >
+              <Activity className="h-3.5 w-3.5" />
+              <span>Live Sim</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={onToggleAutoRotate}
+              aria-pressed={autoRotate}
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ${
+                autoRotate
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-700 hover:bg-stone-900/6'
+              }`}
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>Auto-Orbit</span>
+            </button>
+            <button
+              type="button"
+              onClick={onResetView}
+              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-900/6"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
             </button>
           </>
         )}
 
-        <button
-          type="button"
-          onClick={onToggleLiveSim}
-          aria-pressed={liveSim}
-          className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-            liveSim
-              ? 'bg-amber-700 text-white'
-              : 'text-stone-700 hover:bg-stone-900/6'
-          }`}
-        >
-          <Activity className="h-3.5 w-3.5" />
-          <span>Live Sim</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleAutoRotate}
-          aria-pressed={autoRotate}
-          className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium ${
-            autoRotate
-              ? 'bg-stone-900 text-stone-50'
-              : 'text-stone-700 hover:bg-stone-900/6'
-          }`}
-        >
-          <RotateCw className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Orbit</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onResetView}
-          className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-900/6"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Reset</span>
-        </button>
+        {viewMode === 'layers' && (
+          <button
+            type="button"
+            onClick={() => setAdjustOpen((v) => !v)}
+            aria-expanded={adjustOpen}
+            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+              adjustOpen
+                ? 'bg-stone-900 text-white'
+                : 'text-stone-700 hover:bg-stone-900/6'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Adjust</span>
+          </button>
+        )}
       </div>
-    </footer>
+    </div>
   );
 }

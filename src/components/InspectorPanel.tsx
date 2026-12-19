@@ -31,7 +31,7 @@ export function InspectorPanel({
   const activeSubpart = subparts.find((s) => s.id === selectedSubpartId) ?? null;
 
   return (
-    <aside className="chrome-bar animate-panel-in flex max-h-[58vh] w-full flex-col overflow-hidden rounded-t-2xl border-t lg:h-full lg:max-h-none lg:w-88 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l">
+    <aside className="chrome-bar animate-panel-in flex max-h-[58vh] w-full flex-col overflow-hidden rounded-t-2xl border-t lg:panel-surface lg:h-auto lg:max-h-full lg:w-88 lg:rounded-2xl lg:border">
       {/* Header */}
       <div className="flex items-start justify-between gap-3 border-b border-stone-900/8 px-4 py-3">
         <div className="min-w-0">

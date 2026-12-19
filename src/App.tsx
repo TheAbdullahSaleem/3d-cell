@@ -235,16 +235,16 @@ export function App() {
   }, [inspectedOrganelleId]);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#f3f0ea]">
-      {/* Unified Top Bar */}
-      <header className="chrome-bar z-30 flex h-13 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-4">
-        <div className="flex items-center gap-2">
-          {!sidebarOpen && (
+    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#f3f0ea]">
+      {/* Floating Top Header Pills */}
+      <header className="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2 sm:inset-x-4">
+        <div className="panel-surface pointer-events-auto flex items-center gap-2 rounded-full px-3 py-1.5">
+          {!sidebarOpen && !inspectedOrganelleId && (
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open structures panel"
-              className="btn-press hidden cursor-pointer rounded-lg p-1.5 text-stone-700 hover:bg-stone-900/6 lg:inline-flex"
+              className="btn-press hidden cursor-pointer rounded-full p-1 text-stone-700 hover:bg-stone-900/6 lg:inline-flex"
             >
               <PanelLeft className="h-4 w-4" />
             </button>
@@ -253,7 +253,7 @@ export function App() {
             <svg
               viewBox="0 0 24 24"
               fill="none"
-              className="h-5 w-5 shrink-0 text-stone-900"
+              className="h-4.5 w-4.5 shrink-0 text-stone-900"
               aria-hidden="true"
             >
               <path
@@ -264,11 +264,11 @@ export function App() {
               />
               <circle cx="12" cy="12" r="3.25" stroke="#b45309" strokeWidth="1.75" />
             </svg>
-            <div className="flex items-baseline gap-2">
-              <h1 className="text-sm font-bold tracking-tight text-stone-950">
+            <div className="flex items-baseline gap-1.5">
+              <h1 className="text-xs font-bold tracking-tight text-stone-950 sm:text-sm">
                 Animal Cell
               </h1>
-              <span className="font-mono-tech hidden text-[11px] text-stone-500 sm:inline">
+              <span className="font-mono-tech hidden text-[10px] text-stone-500 sm:inline">
                 ~20 &mu;m
               </span>
             </div>
@@ -283,7 +283,7 @@ export function App() {
               setInspectedOrganelleId(null);
               setSelectedSubpartId(null);
             }}
-            className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-semibold text-stone-50 hover:bg-stone-800"
+            className="btn-press pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-3.5 py-1.5 text-xs font-semibold text-stone-50 shadow-sm hover:bg-stone-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Cell</span>
@@ -292,74 +292,74 @@ export function App() {
           <div
             role="group"
             aria-label="3D view mode"
-            className="flex items-center rounded-xl bg-stone-900/6 p-0.5"
+            className="panel-surface pointer-events-auto flex items-center rounded-full p-1"
           >
-          <button
-            type="button"
-            onClick={() => {
-              setAutoBuild(false);
-              setViewMode('model');
-            }}
-            className={`btn-press cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold ${
-              viewMode === 'model'
-                ? 'bg-white text-stone-950 shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <span className="sm:hidden">Specimen</span>
-            <span className="hidden sm:inline">3D Specimen</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode('layers');
-              setHiddenIds(new Set(BUILD_ORDER));
-              setSelectedId(null);
-              setAutoBuild(false);
-            }}
-            className={`btn-press cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold ${
-              viewMode === 'layers'
-                ? 'bg-white text-stone-950 shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <span className="sm:hidden">Layers</span>
-            <span className="hidden sm:inline">Dissect Layers</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const target = selectedId ?? 'ribosomes';
-              setSelectedId(target);
-              setInspectedOrganelleId(target);
-              setSelectedSubpartId(null);
-            }}
-            className="btn-press cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-white/70"
-          >
-            <span className="sm:hidden">Organelles</span>
-            <span className="hidden sm:inline">Organelle Lab</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setAutoBuild(false);
+                setViewMode('model');
+              }}
+              className={`btn-press cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+                viewMode === 'model'
+                  ? 'bg-stone-900 text-stone-50 shadow-xs'
+                  : 'text-stone-600 hover:text-stone-950'
+              }`}
+            >
+              <span className="sm:hidden">Specimen</span>
+              <span className="hidden sm:inline">3D Specimen</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('layers');
+                setHiddenIds(new Set(BUILD_ORDER));
+                setSelectedId(null);
+                setAutoBuild(false);
+              }}
+              className={`btn-press cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+                viewMode === 'layers'
+                  ? 'bg-stone-900 text-stone-50 shadow-xs'
+                  : 'text-stone-600 hover:text-stone-950'
+              }`}
+            >
+              <span className="sm:hidden">Layers</span>
+              <span className="hidden sm:inline">Dissect Layers</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const target = selectedId ?? 'ribosomes';
+                setSelectedId(target);
+                setInspectedOrganelleId(target);
+                setSelectedSubpartId(null);
+              }}
+              className="btn-press cursor-pointer rounded-full px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-stone-900/6"
+            >
+              <span className="sm:hidden">Organelles</span>
+              <span className="hidden sm:inline">Organelle Lab</span>
+            </button>
+          </div>
         )}
 
         {/* Right: Desktop Tour (or active tour stepper on all screens) */}
-        <div className="flex items-center">
+        <div className="pointer-events-auto flex items-center">
           {tourIndex === null ? (
             <button
               type="button"
               onClick={startTour}
-              className="btn-press hidden cursor-pointer items-center gap-1.5 rounded-lg border border-stone-900/12 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50 lg:flex"
+              className="panel-surface btn-press hidden cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-stone-800 hover:bg-white lg:flex"
             >
               <Compass className="h-3.5 w-3.5 text-amber-700" />
               <span>Guided Tour</span>
             </button>
           ) : (
-            <div className="flex items-center gap-0.5 rounded-lg border border-stone-900/12 bg-white px-1 py-0.5">
+            <div className="panel-surface flex items-center gap-0.5 rounded-full px-1.5 py-1">
               <button
                 type="button"
                 onClick={() => stepTour(-1)}
                 aria-label="Previous organelle in tour"
-                className="btn-press cursor-pointer rounded p-1 text-stone-700 hover:bg-stone-900/6"
+                className="btn-press cursor-pointer rounded-full p-1 text-stone-700 hover:bg-stone-900/6"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
@@ -370,7 +370,7 @@ export function App() {
                 type="button"
                 onClick={() => stepTour(1)}
                 aria-label="Next organelle in tour"
-                className="btn-press cursor-pointer rounded p-1 text-stone-700 hover:bg-stone-900/6"
+                className="btn-press cursor-pointer rounded-full p-1 text-stone-700 hover:bg-stone-900/6"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -378,7 +378,7 @@ export function App() {
                 type="button"
                 onClick={() => setTourIndex(null)}
                 aria-label="Exit guided tour"
-                className="btn-press cursor-pointer rounded p-1 text-stone-400 hover:bg-stone-900/6 hover:text-stone-800"
+                className="btn-press cursor-pointer rounded-full p-1 text-stone-400 hover:bg-stone-900/6 hover:text-stone-800"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -387,24 +387,28 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Workspace */}
+      {/* Main Workspace (full-bleed viewport) */}
       <div className="relative flex min-h-0 flex-1">
-        {/* Desktop Left Rail */}
-        <div className="hidden lg:block">
-          <OrganelleSidebar
-            selectedId={selectedId}
-            hiddenIds={hiddenIds}
-            isOpen={sidebarOpen}
-            variant="rail"
-            onSetOpen={setSidebarOpen}
-            onSelect={handleSelect}
-            onToggleVisibility={handleToggleVisibility}
-            onShowAll={handleShowAll}
-          />
-        </div>
+        {/* Desktop Floating Left Rail */}
+        {!inspectedOrganelleId && (
+          <div className="pointer-events-none absolute bottom-20 left-4 top-16 z-20 hidden lg:flex">
+            <div className="pointer-events-auto flex max-h-full">
+              <OrganelleSidebar
+                selectedId={selectedId}
+                hiddenIds={hiddenIds}
+                isOpen={sidebarOpen}
+                variant="rail"
+                onSetOpen={setSidebarOpen}
+                onSelect={handleSelect}
+                onToggleVisibility={handleToggleVisibility}
+                onShowAll={handleShowAll}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Center 3D Viewport: Cell Viewer OR Dedicated Organelle Viewer */}
-        <main className="relative min-w-0 flex-1">
+        <main className="relative h-full w-full min-w-0 flex-1">
           <Suspense
             fallback={
               <div className="flex h-full w-full items-center justify-center text-xs font-medium text-stone-500">
@@ -477,7 +481,7 @@ export function App() {
           {!inspectedOrganelleId && selectedOrganelle && (
             <div
               className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-3 ${
-                liveSim ? 'top-12' : 'top-3'
+                liveSim ? 'top-26' : 'top-16'
               }`}
             >
               <button
@@ -496,10 +500,11 @@ export function App() {
           )}
         </main>
 
-        {/* Desktop Right Inspector */}
+        {/* Desktop Floating Right Inspector */}
         {selectedOrganelle && (
-          <div className="hidden lg:block">
-            <InspectorPanel
+          <div className="pointer-events-none absolute bottom-36 right-4 top-16 z-20 hidden lg:flex">
+            <div className="pointer-events-auto flex max-h-full">
+              <InspectorPanel
               organelle={selectedOrganelle}
               isIsolated={isIsolated}
               isInspectingModel={inspectedOrganelleId === selectedOrganelle.id}
@@ -521,6 +526,7 @@ export function App() {
                 setTourIndex(null);
               }}
             />
+            </div>
           </div>
         )}
 

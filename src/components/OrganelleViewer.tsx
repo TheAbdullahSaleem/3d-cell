@@ -442,32 +442,32 @@ export function OrganelleViewer({
   }, []);
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#f3f0ea]">
-      {/* Organelle Quick-Switcher Strip */}
-      <div className="chrome-bar thin-scroll z-10 flex items-center gap-1 overflow-x-auto border-b px-3 py-2">
-        {ORGANELLES.map((org) => {
-          const active = org.id === organelleId;
-          return (
-            <button
-              key={org.id}
-              type="button"
-              onClick={() => onSwitchOrganelle(org.id)}
-              className={`btn-press shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium ${
-                active
-                  ? 'bg-stone-900 text-stone-50'
-                  : 'text-stone-600 hover:bg-stone-900/6 hover:text-stone-950'
-              }`}
-            >
-              {org.name}
-            </button>
-          );
-        })}
+    <div className="studio-canvas-bg relative h-full w-full overflow-hidden">
+      {/* Compact Floating Organelle Switcher Pill */}
+      <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3">
+        <label className="panel-surface pointer-events-auto flex items-center gap-2 rounded-full px-3.5 py-1.5 shadow-sm">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+            Organelle
+          </span>
+          <select
+            value={organelleId}
+            onChange={(e) => onSwitchOrganelle(e.target.value)}
+            aria-label="Switch organelle in Organelle Lab"
+            className="cursor-pointer bg-transparent pr-1 text-xs font-semibold text-stone-950 focus:outline-none"
+          >
+            {ORGANELLES.map((org) => (
+              <option key={org.id} value={org.id}>
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {/* 3D Sub-part Canvas */}
-      <div ref={containerRef} className="studio-canvas-bg relative min-h-0 flex-1 overflow-hidden">
+      <div ref={containerRef} className="relative h-full w-full overflow-hidden">
         {loadingExt && (
-          <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 top-27 z-10 flex justify-center">
             <div className="panel-surface flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-stone-700">
               <span className="h-3 w-3 animate-spin rounded-full border-2 border-stone-300 border-t-stone-900" />
               <span>Loading high-detail organelle model...</span>
@@ -476,7 +476,7 @@ export function OrganelleViewer({
         )}
 
         {/* Floating Zoom Controls */}
-        <div className="panel-surface absolute bottom-4 right-3 z-10 flex flex-col overflow-hidden rounded-xl sm:right-4">
+        <div className="panel-surface absolute bottom-20 right-3 z-10 flex flex-col overflow-hidden rounded-xl lg:bottom-4 lg:right-4">
           <button
             type="button"
             onClick={() => zoomActionRef.current?.('in')}
@@ -555,79 +555,83 @@ export function OrganelleViewer({
         </div>
       </div>
 
-      {/* Organelle Viewer Controls Bar */}
-      <div className="chrome-bar z-10 flex flex-wrap items-center justify-between gap-3 border-t px-3 py-2 sm:px-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
-            <Sparkles className="h-3.5 w-3.5 text-stone-500" />
-            <span>Explode Parts</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={explode}
-              onChange={(e) => setExplode(parseFloat(e.target.value))}
-              aria-label="Explode organelle sub-parts"
-              className="studio-slider w-20 sm:w-28"
-            />
-          </label>
+      {/* Floating Organelle Viewer Controls Pill */}
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center lg:bottom-4">
+        <div className="panel-surface pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-2xl px-3.5 py-2">
+          <div className="flex flex-wrap items-center gap-3.5">
+            <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
+              <Sparkles className="h-3.5 w-3.5 text-stone-500" />
+              <span>Explode</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={explode}
+                onChange={(e) => setExplode(parseFloat(e.target.value))}
+                aria-label="Explode organelle sub-parts"
+                className="studio-slider w-18 sm:w-24"
+              />
+            </label>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
-            <Scissors className="h-3.5 w-3.5 text-stone-500" />
-            <span>Outer Shell</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={cutaway}
-              onChange={(e) => setCutaway(parseFloat(e.target.value))}
-              aria-label="Adjust outer membrane transparency"
-              className="studio-slider w-20 sm:w-28"
-            />
-          </label>
-        </div>
+            <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
+              <Scissors className="h-3.5 w-3.5 text-stone-500" />
+              <span>Shell</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={cutaway}
+                onChange={(e) => setCutaway(parseFloat(e.target.value))}
+                aria-label="Adjust outer membrane transparency"
+                className="studio-slider w-18 sm:w-24"
+              />
+            </label>
+          </div>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setShowLabels((v) => !v)}
-            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-              showLabels
-                ? 'bg-stone-900 text-stone-50'
-                : 'text-stone-700 hover:bg-stone-900/6'
-            }`}
-          >
-            <Tag className="h-3.5 w-3.5" />
-            <span>Labels</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setAutoRotate((v) => !v)}
-            className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-              autoRotate
-                ? 'bg-stone-900 text-stone-50'
-                : 'text-stone-700 hover:bg-stone-900/6'
-            }`}
-          >
-            <RotateCw className="h-3.5 w-3.5" />
-            <span>Orbit</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setExplode(0);
-              setCutaway(0.55);
-              setAutoRotate(false);
-              onSelectSubpart(null);
-              zoomActionRef.current?.('fit');
-            }}
-            className="btn-press flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-900/6"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset</span>
-          </button>
+          <div className="hidden h-4 w-px bg-stone-900/10 sm:block" />
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setShowLabels((v) => !v)}
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+                showLabels
+                  ? 'bg-stone-900 text-stone-50'
+                  : 'text-stone-700 hover:bg-stone-900/6'
+              }`}
+            >
+              <Tag className="h-3.5 w-3.5" />
+              <span>Labels</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAutoRotate((v) => !v)}
+              className={`btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium ${
+                autoRotate
+                  ? 'bg-stone-900 text-stone-50'
+                  : 'text-stone-700 hover:bg-stone-900/6'
+              }`}
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>Orbit</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setExplode(0);
+                setCutaway(0.55);
+                setAutoRotate(false);
+                onSelectSubpart(null);
+                zoomActionRef.current?.('fit');
+              }}
+              className="btn-press flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-900/6"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

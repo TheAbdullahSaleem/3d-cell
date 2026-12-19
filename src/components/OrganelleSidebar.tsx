@@ -59,7 +59,7 @@ export function OrganelleSidebar({
       className={
         variant === 'sheet'
           ? 'chrome-bar animate-panel-in flex max-h-[62vh] w-full flex-col overflow-hidden rounded-t-2xl border-t'
-          : 'chrome-bar animate-panel-in flex h-full w-68 flex-col overflow-hidden border-r sm:w-72'
+          : 'panel-surface animate-panel-in flex max-h-full w-66 flex-col overflow-hidden rounded-2xl'
       }
     >
       <div className="flex items-center justify-between border-b border-stone-900/8 px-3.5 py-2.5">

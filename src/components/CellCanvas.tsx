@@ -1220,7 +1220,7 @@ export function CellCanvas({
       )}
 
       {modelError && (
-        <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center">
+        <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center">
           <div className="panel-surface rounded-xl px-3.5 py-2 text-xs text-amber-800">
             {modelError}
           </div>
@@ -1228,7 +1228,7 @@ export function CellCanvas({
       )}
 
       {viewMode === 'layers' && liveSim && (
-        <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
+        <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3">
           <div className="panel-surface flex flex-wrap items-center gap-3 rounded-full px-3.5 py-1.5 text-[11px] font-medium text-stone-700">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-amber-500" />
