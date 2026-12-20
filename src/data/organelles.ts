@@ -234,11 +234,11 @@ export const ORGANELLES: OrganelleInfo[] = [
     ],
     note: 'Look closely at the sliced mitochondrion to see the folded inner cristae.',
     anchor: [-2.8, -1.3, 1.6],
-    specimenAnchor: [-1.7, -2.0, 1.6],
+    specimenAnchor: [-1.1, -1.3, 1.5],
     extraSpecimenAnchors: [
-      [-1.7, 3.2, 1.3], // top-left orange mitochondrion
-      [2.6, -3.4, 1.3], // bottom-right orange mitochondrion
-      [3.4, -0.3, 1.2], // right-edge orange mitochondrion
+      [-1.6, 2.7, 1.4], // top-left orange mitochondrion
+      [2.4, -2.7, 1.3], // bottom-right orange mitochondrion
+      [3.1, -0.3, 1.2], // right-edge orange mitochondrion
     ],
     cameraOffset: [-5.8, 0.4, 5.4],
     explodeOffset: [-2.6, -1.2, 1.6],
