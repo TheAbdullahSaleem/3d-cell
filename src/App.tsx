@@ -592,6 +592,7 @@ export function App() {
                 viewMode={viewMode}
                 specimenUrl="/models/bacteria-wall.glb"
                 specimenTint={0x6b8e3f}
+                specimenOrganelleIds={['capsule', 'cell-wall', 'plasma-membrane', 'pili']}
                 buildCell={buildBacterialCell}
                 organelles={BACTERIA_ORGANELLES}
                 selectedId={selectedId}
@@ -614,6 +615,7 @@ export function App() {
                 viewMode={viewMode}
                 specimenUrl="/models/neuron.glb"
                 specimenTint={0x7f6cb5}
+                specimenOrganelleIds={['soma', 'dendrites', 'axon', 'axon-terminals']}
                 buildCell={buildNeuronCell}
                 organelles={NEURON_ORGANELLES}
                 selectedId={selectedId}

@@ -15,6 +15,7 @@ interface GenericCellCanvasProps {
   specimenUrl?: string;
   specimenTint?: number;
   specimenRotation?: [number, number, number];
+  specimenOrganelleIds?: string[];
   buildCell: () => BuiltGenericCell;
   organelles: OrganelleInfo[];
   selectedId: string | null;
@@ -36,6 +37,7 @@ export function GenericCellCanvas({
   specimenUrl,
   specimenTint,
   specimenRotation,
+  specimenOrganelleIds,
   buildCell,
   organelles,
   selectedId,
@@ -68,6 +70,7 @@ export function GenericCellCanvas({
   const propsRef = useRef({
     viewMode,
     organelles,
+    specimenOrganelleIds,
     selectedId,
     hoveredId,
     hiddenIds,
@@ -81,6 +84,7 @@ export function GenericCellCanvas({
   propsRef.current = {
     viewMode,
     organelles,
+    specimenOrganelleIds,
     selectedId,
     hoveredId,
     hiddenIds,
@@ -246,11 +250,23 @@ export function GenericCellCanvas({
     const tmpPickVec = new THREE.Vector3();
     const pickNearestAnchor = (clientX: number, clientY: number): string | null => {
       const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      // Gate hover strictly to actual 3D specimen mesh hits (no phantom labels in empty space!)
+      if (specimenGroup.children.length === 0) return null;
+      const meshHits = raycaster.intersectObjects(specimenGroup.children, true);
+      if (meshHits.length === 0) return null;
+
+      const allowedIds = propsRef.current.specimenOrganelleIds
+        ? new Set(propsRef.current.specimenOrganelleIds)
+        : null;
       const mx = clientX - rect.left;
       const my = clientY - rect.top;
       let bestId: string | null = null;
-      let bestDist = 78; // px threshold around each organelle anchor
+      let bestDist = 36; // tight accurate radius around each real organelle
       for (const org of propsRef.current.organelles) {
+        if (allowedIds && !allowedIds.has(org.id)) continue;
         const a = org.specimenAnchor ?? org.anchor;
         tmpPickVec.set(a[0], a[1], a[2]).project(camera);
         if (tmpPickVec.z > 1) continue;
@@ -380,11 +396,17 @@ export function GenericCellCanvas({
       // Update projected 3D labels
       const w = container.clientWidth;
       const h = container.clientHeight;
+      const allowedSpecimen = propsRef.current.specimenOrganelleIds
+        ? new Set(propsRef.current.specimenOrganelleIds)
+        : null;
       for (const org of list) {
         const el = labelRefs.current.get(org.id);
         if (!el) continue;
+        const existsInSpecimen = !showSpecimen || !allowedSpecimen || allowedSpecimen.has(org.id);
         const visible =
-          (showSpecimen || !hid.has(org.id)) && (showLbl || selId === org.id || hovId === org.id);
+          existsInSpecimen &&
+          (showSpecimen || !hid.has(org.id)) &&
+          (showLbl || selId === org.id || hovId === org.id);
         if (!visible) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';

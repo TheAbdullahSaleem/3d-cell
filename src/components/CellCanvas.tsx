@@ -783,10 +783,17 @@ export function CellCanvas({
     ): { id: string; obj: THREE.Object3D; point: THREE.Vector3 } | null => {
       const rect = renderer.domElement.getBoundingClientRect();
       if (stateRef.current.viewMode !== 'layers') {
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        // Gate hover strictly to actual 3D specimen mesh hits (no phantom labels in empty space)
+        if (!specimenLoaded || specimenContainer.children.length === 0) return null;
+        if (raycaster.intersectObjects(specimenContainer.children, true).length === 0) return null;
+
         const mx = clientX - rect.left;
         const my = clientY - rect.top;
         let bestId: string | null = null;
-        let bestDist = 78;
+        let bestDist = 36;
         let bestPt = new THREE.Vector3();
         for (const org of ORGANELLES) {
           const a = org.specimenAnchor ?? org.anchor;
