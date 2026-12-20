@@ -285,6 +285,9 @@ export function CellCanvas({
     let specimenLoaded = false;
     const specimenWorldBox = new THREE.Box3();
     const snappedSpecimenAnchors = new Map<string, THREE.Vector3>();
+    const snappedExtraAnchors = new Map<string, THREE.Vector3[]>();
+    let hoveredCopyId: string | null = null;
+    const hoveredCopyPos = new THREE.Vector3();
 
     // Standalone big-model Organelle Studio container
     const inspectContainer = new THREE.Group();
@@ -458,6 +461,17 @@ export function CellCanvas({
               const hits = snapRay.intersectObject(specimenContainer, true);
               if (hits.length > 0) {
                 snappedSpecimenAnchors.set(org.id, hits[0].point.clone());
+              }
+              if (org.extraSpecimenAnchors?.length) {
+                const extras: THREE.Vector3[] = [];
+                for (const ea of org.extraSpecimenAnchors) {
+                  snapTarget.set(ea[0], ea[1], ea[2]);
+                  snapDir.subVectors(snapTarget, DEFAULT_CAMERA_POS).normalize();
+                  snapRay.set(DEFAULT_CAMERA_POS, snapDir);
+                  const eHits = snapRay.intersectObject(specimenContainer, true);
+                  extras.push(eHits.length > 0 ? eHits[0].point.clone() : new THREE.Vector3(...ea));
+                }
+                snappedExtraAnchors.set(org.id, extras);
               }
             }
 
@@ -815,24 +829,30 @@ export function CellCanvas({
         let bestDist = 36;
         let bestPt = new THREE.Vector3();
         for (const org of ORGANELLES) {
+          const candidates: THREE.Vector3[] = [];
           const snapped = snappedSpecimenAnchors.get(org.id);
-          if (snapped) {
-            tmpSpecimenPick.copy(snapped).project(camera);
-          } else {
+          if (snapped) candidates.push(snapped);
+          else {
             const a = org.specimenAnchor ?? org.anchor;
-            tmpSpecimenPick.set(a[0], a[1], a[2]).project(camera);
+            candidates.push(new THREE.Vector3(a[0], a[1], a[2]));
           }
-          if (tmpSpecimenPick.z > 1) continue;
-          const sx = (tmpSpecimenPick.x * 0.5 + 0.5) * rect.width;
-          const sy = (-tmpSpecimenPick.y * 0.5 + 0.5) * rect.height;
-          const d = Math.hypot(mx - sx, my - sy);
-          if (d < bestDist) {
-            bestDist = d;
-            bestId = org.id;
-            if (snapped) bestPt.copy(snapped);
-            else {
-              const a = org.specimenAnchor ?? org.anchor;
-              bestPt.set(a[0], a[1], a[2]);
+          const extras = snappedExtraAnchors.get(org.id);
+          if (extras) candidates.push(...extras);
+          else if (org.extraSpecimenAnchors) {
+            for (const ea of org.extraSpecimenAnchors) {
+              candidates.push(new THREE.Vector3(ea[0], ea[1], ea[2]));
+            }
+          }
+          for (const pt of candidates) {
+            tmpSpecimenPick.copy(pt).project(camera);
+            if (tmpSpecimenPick.z > 1) continue;
+            const sx = (tmpSpecimenPick.x * 0.5 + 0.5) * rect.width;
+            const sy = (-tmpSpecimenPick.y * 0.5 + 0.5) * rect.height;
+            const d = Math.hypot(mx - sx, my - sy);
+            if (d < bestDist) {
+              bestDist = d;
+              bestId = org.id;
+              bestPt.copy(pt);
             }
           }
         }
@@ -918,6 +938,14 @@ export function CellCanvas({
       }
       const hit = pickOrganelle(e.clientX, e.clientY);
       const hitId = hit?.id ?? null;
+      if (hit) {
+        hoveredCopyId = hit.id;
+        hoveredCopyPos.copy(hit.point);
+        needsRenderRef.current = true;
+      } else if (hoveredCopyId !== null) {
+        hoveredCopyId = null;
+        needsRenderRef.current = true;
+      }
       if (hitId !== stateRef.current.hoveredId) {
         callbacksRef.current.onHover(hitId);
       }
@@ -1210,18 +1238,22 @@ export function CellCanvas({
         const dynAnchor = isLayers && layersLoaded ? dynamicAnchorsRef.current.get(org.id) : null;
         const dynExplode = isLayers && layersLoaded ? dynamicExplodeRef.current.get(org.id) : null;
         const snapped = !isLayers ? snappedSpecimenAnchors.get(org.id) : null;
-        if (dynAnchor) scratchAnchor.copy(dynAnchor);
-        else if (snapped) scratchAnchor.copy(snapped);
-        else {
-          const a = !isLayers && org.specimenAnchor ? org.specimenAnchor : org.anchor;
-          scratchAnchor.set(a[0], a[1], a[2]);
-        }
-        if (dynExplode) scratchOffset.copy(dynExplode);
-        else scratchOffset.set(org.explodeOffset[0], org.explodeOffset[1], org.explodeOffset[2]);
+        if (org.id === hov && hoveredCopyId === org.id) {
+          projVec.copy(hoveredCopyPos);
+        } else {
+          if (dynAnchor) scratchAnchor.copy(dynAnchor);
+          else if (snapped) scratchAnchor.copy(snapped);
+          else {
+            const a = !isLayers && org.specimenAnchor ? org.specimenAnchor : org.anchor;
+            scratchAnchor.set(a[0], a[1], a[2]);
+          }
+          if (dynExplode) scratchOffset.copy(dynExplode);
+          else scratchOffset.set(org.explodeOffset[0], org.explodeOffset[1], org.explodeOffset[2]);
 
-        projVec.copy(scratchAnchor);
-        if (isLayers) {
-          projVec.addScaledVector(scratchOffset, currentExplode);
+          projVec.copy(scratchAnchor);
+          if (isLayers) {
+            projVec.addScaledVector(scratchOffset, currentExplode);
+          }
         }
         projVec.project(camera);
 

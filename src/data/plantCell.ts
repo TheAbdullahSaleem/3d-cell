@@ -108,6 +108,10 @@ export const PLANT_CELL_ORGANELLES: OrganelleInfo[] = [
     note: 'Zoom close to the green translucent lens-shaped organelles to see the stacked grana discs inside.',
     anchor: [-2.6, 2.0, 0.9],
     specimenAnchor: [-2.3, -1.0, 1.0],
+    extraSpecimenAnchors: [
+      [-0.8, 3.0, 1.0], // top-left green chloroplast
+      [2.8, -2.4, 1.0], // bottom-right green chloroplast
+    ],
     cameraOffset: [-6, 4, 8],
     explodeOffset: [-1.8, 1.6, 1.8],
   },
@@ -196,6 +200,9 @@ export const PLANT_CELL_ORGANELLES: OrganelleInfo[] = [
     note: 'Plants have both chloroplasts (make sugar) and mitochondria (burn sugar for ATP).',
     anchor: [3.2, -2.1, 1.1],
     specimenAnchor: [-2.6, 1.5, 1.0],
+    extraSpecimenAnchors: [
+      [-0.5, -2.8, 1.0], // bottom-center orange mitochondrion
+    ],
     cameraOffset: [6, -1.5, 8],
     explodeOffset: [2.2, -2.0, 2.0],
   },

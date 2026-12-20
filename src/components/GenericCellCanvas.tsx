@@ -56,6 +56,8 @@ export function GenericCellCanvas({
   const labelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const builtRef = useRef<BuiltGenericCell | null>(null);
   const snappedSpecimenAnchorsRef = useRef<Map<string, THREE.Vector3>>(new Map());
+  const snappedExtraAnchorsRef = useRef<Map<string, THREE.Vector3[]>>(new Map());
+  const hoveredCopyRef = useRef<{ id: string; point: THREE.Vector3 } | null>(null);
   const needsRenderRef = useRef(true);
   const zoomActionRef = useRef<((dir: 'in' | 'out' | 'fit') => void) | null>(null);
   const [loadProgress, setLoadProgress] = useState<number | null>(null);
@@ -165,6 +167,8 @@ export function GenericCellCanvas({
 
     // Clear previously snapped anchors when switching cell types
     snappedSpecimenAnchorsRef.current.clear();
+    snappedExtraAnchorsRef.current.clear();
+    hoveredCopyRef.current = null;
 
     if (specimenUrl) {
       setLoadProgress(10);
@@ -225,6 +229,17 @@ export function GenericCellCanvas({
             if (hits.length > 0) {
               snappedSpecimenAnchorsRef.current.set(org.id, hits[0].point.clone());
             }
+            if (org.extraSpecimenAnchors?.length) {
+              const extras: THREE.Vector3[] = [];
+              for (const ea of org.extraSpecimenAnchors) {
+                snapTarget.set(ea[0], ea[1], ea[2]);
+                snapDir.subVectors(snapTarget, defaultCamPos).normalize();
+                snapRay.set(defaultCamPos, snapDir);
+                const eHits = snapRay.intersectObject(specimenGroup, true);
+                extras.push(eHits.length > 0 ? eHits[0].point.clone() : new THREE.Vector3(...ea));
+              }
+              snappedExtraAnchorsRef.current.set(org.id, extras);
+            }
           }
 
           specimenLoaded = true;
@@ -279,7 +294,10 @@ export function GenericCellCanvas({
     let downY = 0;
 
     const tmpPickVec = new THREE.Vector3();
-    const pickNearestAnchor = (clientX: number, clientY: number): string | null => {
+    const pickNearestAnchor = (
+      clientX: number,
+      clientY: number
+    ): { id: string; point: THREE.Vector3 } | null => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -293,29 +311,44 @@ export function GenericCellCanvas({
       const mx = clientX - rect.left;
       const my = clientY - rect.top;
       let bestId: string | null = null;
-      let bestDist = 36; // tight accurate radius around each real organelle
+      let bestDist = 42;
+      const bestPt = new THREE.Vector3();
       for (const org of propsRef.current.organelles) {
         if (allowedIds && !allowedIds.has(org.id)) continue;
+        const candidates: THREE.Vector3[] = [];
         const snapped = snappedSpecimenAnchorsRef.current.get(org.id);
-        if (snapped) {
-          tmpPickVec.copy(snapped).project(camera);
-        } else {
+        if (snapped) candidates.push(snapped);
+        else {
           const a = org.specimenAnchor ?? org.anchor;
-          tmpPickVec.set(a[0], a[1], a[2]).project(camera);
+          candidates.push(new THREE.Vector3(a[0], a[1], a[2]));
         }
-        if (tmpPickVec.z > 1) continue;
-        const sx = (tmpPickVec.x * 0.5 + 0.5) * rect.width;
-        const sy = (-tmpPickVec.y * 0.5 + 0.5) * rect.height;
-        const d = Math.hypot(mx - sx, my - sy);
-        if (d < bestDist) {
-          bestDist = d;
-          bestId = org.id;
+        const extras = snappedExtraAnchorsRef.current.get(org.id);
+        if (extras) candidates.push(...extras);
+        else if (org.extraSpecimenAnchors) {
+          for (const ea of org.extraSpecimenAnchors) {
+            candidates.push(new THREE.Vector3(ea[0], ea[1], ea[2]));
+          }
+        }
+        for (const pt of candidates) {
+          tmpPickVec.copy(pt).project(camera);
+          if (tmpPickVec.z > 1) continue;
+          const sx = (tmpPickVec.x * 0.5 + 0.5) * rect.width;
+          const sy = (-tmpPickVec.y * 0.5 + 0.5) * rect.height;
+          const d = Math.hypot(mx - sx, my - sy);
+          if (d < bestDist) {
+            bestDist = d;
+            bestId = org.id;
+            bestPt.copy(pt);
+          }
         }
       }
-      return bestId;
+      return bestId ? { id: bestId, point: bestPt } : null;
     };
 
-    const pickId = (clientX: number, clientY: number): string | null => {
+    const pickHit = (
+      clientX: number,
+      clientY: number
+    ): { id: string; point: THREE.Vector3 } | null => {
       if (propsRef.current.viewMode === 'model' && specimenLoaded) {
         return pickNearestAnchor(clientX, clientY);
       }
@@ -331,7 +364,7 @@ export function GenericCellCanvas({
       for (const h of hits) {
         const oid = h.object.userData.organelleId as string | undefined;
         if (oid && !propsRef.current.hiddenIds.has(oid)) {
-          return oid;
+          return { id: oid, point: h.point.clone() };
         }
       }
       return null;
@@ -343,8 +376,8 @@ export function GenericCellCanvas({
     };
     const onUp = (e: PointerEvent) => {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
-      const hitId = pickId(e.clientX, e.clientY);
-      propsRef.current.onSelect(hitId);
+      const hit = pickHit(e.clientX, e.clientY);
+      propsRef.current.onSelect(hit?.id ?? null);
     };
     let lastMoveTs = 0;
     const onMove = (e: PointerEvent) => {
@@ -352,7 +385,15 @@ export function GenericCellCanvas({
       const now = performance.now();
       if (now - lastMoveTs < 32) return;
       lastMoveTs = now;
-      const hitId = pickId(e.clientX, e.clientY);
+      const hit = pickHit(e.clientX, e.clientY);
+      if (hit) {
+        hoveredCopyRef.current = hit;
+        needsRenderRef.current = true;
+      } else if (hoveredCopyRef.current !== null) {
+        hoveredCopyRef.current = null;
+        needsRenderRef.current = true;
+      }
+      const hitId = hit?.id ?? null;
       if (hitId !== propsRef.current.hoveredId) {
         propsRef.current.onHover(hitId);
       }
@@ -468,17 +509,22 @@ export function GenericCellCanvas({
           el.style.pointerEvents = 'none';
           continue;
         }
-        const snapped = showSpecimen ? snappedSpecimenAnchorsRef.current.get(org.id) : null;
-        if (snapped) {
-          tmpVec.copy(snapped);
+        const hoveredCopy = hoveredCopyRef.current;
+        if (org.id === hovId && hoveredCopy?.id === org.id) {
+          tmpVec.copy(hoveredCopy.point);
         } else {
-          const anchorPos =
-            showSpecimen && org.specimenAnchor ? org.specimenAnchor : org.anchor;
-          tmpVec.set(
-            anchorPos[0] + (showSpecimen ? 0 : org.explodeOffset[0] * exp),
-            anchorPos[1] + (showSpecimen ? 0 : org.explodeOffset[1] * exp),
-            anchorPos[2] + (showSpecimen ? 0 : org.explodeOffset[2] * exp)
-          );
+          const snapped = showSpecimen ? snappedSpecimenAnchorsRef.current.get(org.id) : null;
+          if (snapped) {
+            tmpVec.copy(snapped);
+          } else {
+            const anchorPos =
+              showSpecimen && org.specimenAnchor ? org.specimenAnchor : org.anchor;
+            tmpVec.set(
+              anchorPos[0] + (showSpecimen ? 0 : org.explodeOffset[0] * exp),
+              anchorPos[1] + (showSpecimen ? 0 : org.explodeOffset[1] * exp),
+              anchorPos[2] + (showSpecimen ? 0 : org.explodeOffset[2] * exp)
+            );
+          }
         }
         tmpVec.project(camera);
         if (tmpVec.z > 1) {
