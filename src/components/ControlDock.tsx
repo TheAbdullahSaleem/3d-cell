@@ -28,7 +28,7 @@ interface ControlDockProps {
 }
 
 export function ControlDock({
-  viewMode: _viewMode,
+  viewMode,
   cutaway,
   explode,
   showLabels,
@@ -218,18 +218,20 @@ export function ControlDock({
 
         <div className="mx-0.5 h-4 w-px bg-[var(--border-subtle)]" />
 
-        <button
-          type="button"
-          onClick={onToggleLabels}
-          aria-pressed={showLabels}
-          className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
-            showLabels
-              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
-          }`}
-        >
-          <span>Labels</span>
-        </button>
+        {viewMode === 'layers' && (
+          <button
+            type="button"
+            onClick={onToggleLabels}
+            aria-pressed={showLabels}
+            className={`btn-press flex cursor-pointer items-center rounded-sm px-2.5 py-1.5 text-xs font-semibold ${
+              showLabels
+                ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <span>Labels</span>
+          </button>
+        )}
 
         <button
           type="button"

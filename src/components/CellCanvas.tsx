@@ -810,54 +810,12 @@ export function CellCanvas({
       needsRenderRef.current = true;
     };
 
-    const tmpSpecimenPick = new THREE.Vector3();
     const pickOrganelle = (
       clientX: number,
       clientY: number
     ): { id: string; obj: THREE.Object3D; point: THREE.Vector3 } | null => {
+      if (stateRef.current.viewMode !== 'layers') return null;
       const rect = renderer.domElement.getBoundingClientRect();
-      if (stateRef.current.viewMode !== 'layers') {
-        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
-        // Fast O(1) bounding-box gate instead of raycasting 100k+ GLB triangles per mousemove
-        if (!specimenLoaded || !raycaster.ray.intersectsBox(specimenWorldBox)) return null;
-
-        const mx = clientX - rect.left;
-        const my = clientY - rect.top;
-        let bestId: string | null = null;
-        let bestDist = 30;
-        let bestPt = new THREE.Vector3();
-        for (const org of ORGANELLES) {
-          const candidates: THREE.Vector3[] = [];
-          const snapped = snappedSpecimenAnchors.get(org.id);
-          if (snapped) candidates.push(snapped);
-          else {
-            const a = org.specimenAnchor ?? org.anchor;
-            candidates.push(new THREE.Vector3(a[0], a[1], a[2]));
-          }
-          const extras = snappedExtraAnchors.get(org.id);
-          if (extras) candidates.push(...extras);
-          else if (org.extraSpecimenAnchors) {
-            for (const ea of org.extraSpecimenAnchors) {
-              candidates.push(new THREE.Vector3(ea[0], ea[1], ea[2]));
-            }
-          }
-          for (const pt of candidates) {
-            tmpSpecimenPick.copy(pt).project(camera);
-            if (tmpSpecimenPick.z > 1) continue;
-            const sx = (tmpSpecimenPick.x * 0.5 + 0.5) * rect.width;
-            const sy = (-tmpSpecimenPick.y * 0.5 + 0.5) * rect.height;
-            const d = Math.hypot(mx - sx, my - sy);
-            if (d < bestDist) {
-              bestDist = d;
-              bestId = org.id;
-              bestPt.copy(pt);
-            }
-          }
-        }
-        return bestId ? { id: bestId, obj: scene, point: bestPt } : null;
-      }
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
@@ -1227,9 +1185,9 @@ export function CellCanvas({
       for (const org of ORGANELLES) {
         const el = labelRefs.current.get(org.id);
         if (!el) continue;
-        const isVisibleOrg = isLayers ? !hid.has(org.id) : true;
+        const isVisibleOrg = isLayers ? !hid.has(org.id) : false;
         const shouldShowLabel =
-          !isInspecting && isVisibleOrg && (labelsOn || org.id === sel || org.id === hov);
+          !isInspecting && isLayers && isVisibleOrg && (labelsOn || org.id === sel || org.id === hov);
         if (!shouldShowLabel) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
