@@ -43,6 +43,12 @@ export const ORGANELLES: OrganelleInfo[] = [
     note: 'Use the Cutaway slider below to slice open the membrane and inspect interior organelles.',
     anchor: [0, 5.4, 1.8],
     specimenAnchor: [-4.6, 0.5, 1.8],
+    extraSpecimenAnchors: [
+      [-3.8, -2.5, 1.5],
+      [-1.2, -4.6, 1.3],
+      [3.2, -3.9, 1.2],
+      [-3.4, 3.8, 1.2],
+    ],
     cameraOffset: [0, 2.5, 13.5],
     explodeOffset: [0, 0, -2.5],
   },
@@ -153,6 +159,10 @@ export const ORGANELLES: OrganelleInfo[] = [
     note: 'Directly wraps around the nucleus so nascent mRNA can reach bound ribosomes quickly.',
     anchor: [2.25, 0.5, 1.3],
     specimenAnchor: [-0.9, -0.4, 1.3],
+    extraSpecimenAnchors: [
+      [-1.4, 1.2, 1.3],
+      [0.2, -1.3, 1.3],
+    ],
     cameraOffset: [5.4, 2.0, 5.6],
     explodeOffset: [2.4, 0.4, 1.2],
   },
@@ -175,6 +185,9 @@ export const ORGANELLES: OrganelleInfo[] = [
     note: 'Especially abundant in hepatocytes (liver) and steroid-producing endocrine cells.',
     anchor: [3.4, -0.7, 0.8],
     specimenAnchor: [2.2, -1.5, 1.0],
+    extraSpecimenAnchors: [
+      [1.2, -2.0, 1.1],
+    ],
     cameraOffset: [6.4, 0.6, 5.2],
     explodeOffset: [3.4, -0.8, 1.0],
   },
@@ -197,6 +210,9 @@ export const ORGANELLES: OrganelleInfo[] = [
     note: 'Notice the budding transport vesicles detaching from the trans face.',
     anchor: [1.3, -2.5, 2.2],
     specimenAnchor: [0.2, 3.6, 1.2],
+    extraSpecimenAnchors: [
+      [0.9, 3.2, 1.2],
+    ],
     cameraOffset: [3.2, -2.2, 6.8],
     explodeOffset: [1.8, -2.4, 2.0],
   },
@@ -268,6 +284,9 @@ export const ORGANELLES: OrganelleInfo[] = [
     note: 'Their acidic interior ensures digestive enzymes stay inactive if a lysosome ever leaks into neutral cytosol.',
     anchor: [-2.2, -3.1, 0.9],
     specimenAnchor: [-3.2, 0.2, 1.3],
+    extraSpecimenAnchors: [
+      [-2.3, 0.2, 1.3],
+    ],
     cameraOffset: [-4.5, -3.2, 5.5],
     explodeOffset: [-2.4, -2.8, 1.2],
   },

@@ -826,7 +826,7 @@ export function CellCanvas({
         const mx = clientX - rect.left;
         const my = clientY - rect.top;
         let bestId: string | null = null;
-        let bestDist = 36;
+        let bestDist = 52;
         let bestPt = new THREE.Vector3();
         for (const org of ORGANELLES) {
           const candidates: THREE.Vector3[] = [];

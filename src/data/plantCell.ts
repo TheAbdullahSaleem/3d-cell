@@ -20,6 +20,12 @@ export const PLANT_CELL_ORGANELLES: OrganelleInfo[] = [
     note: 'Use Cutaway to slice open the front face of the cellulose wall and inspect interior organelles.',
     anchor: [0, 3.2, 1.8],
     specimenAnchor: [-3.2, 3.6, 0.8],
+    extraSpecimenAnchors: [
+      [3.2, 3.6, 0.8],
+      [-4.1, -1.5, 0.8],
+      [4.1, 1.5, 0.8],
+      [0, -3.8, 0.8],
+    ],
     cameraOffset: [0, 3, 18],
     explodeOffset: [0, 0, -2.5],
   },
@@ -42,6 +48,9 @@ export const PLANT_CELL_ORGANELLES: OrganelleInfo[] = [
     note: 'When a plant cell loses water, this membrane pulls away from the cell wall (plasmolysis).',
     anchor: [-4.5, 0.6, 1.6],
     specimenAnchor: [-3.35, 0.75, 0.8],
+    extraSpecimenAnchors: [
+      [3.2, 0.8, 0.8],
+    ],
     cameraOffset: [-8, 3, 12],
     explodeOffset: [-1.4, 0, -1.2],
   },
@@ -86,6 +95,10 @@ export const PLANT_CELL_ORGANELLES: OrganelleInfo[] = [
     note: 'Its sheer size pushes the nucleus, chloroplasts, and ER toward the outer edges of the cell.',
     anchor: [1.35, 0.25, 0.8],
     specimenAnchor: [-0.5, -0.5, 1.3],
+    extraSpecimenAnchors: [
+      [-0.8, 1.0, 1.3],
+      [0.1, -1.8, 1.3],
+    ],
     cameraOffset: [6, 3, 12],
     explodeOffset: [1.5, 0.2, -1.8],
   },
@@ -156,6 +169,9 @@ export const PLANT_CELL_ORGANELLES: OrganelleInfo[] = [
     note: 'Closely wraps around the left side of the nucleus.',
     anchor: [-3.75, -0.9, 0.9],
     specimenAnchor: [1.9, 0.25, 1.2],
+    extraSpecimenAnchors: [
+      [0.9, 1.2, 1.2],
+    ],
     cameraOffset: [-8.5, 1.5, 7],
     explodeOffset: [-3.1, -1.2, 0.6],
   },
