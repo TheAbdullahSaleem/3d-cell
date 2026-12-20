@@ -1177,7 +1177,10 @@ export function CellCanvas({
         if (dynExplode) scratchOffset.copy(dynExplode);
         else scratchOffset.set(org.explodeOffset[0], org.explodeOffset[1], org.explodeOffset[2]);
 
-        projVec.copy(scratchAnchor).addScaledVector(scratchOffset, currentExplode);
+        projVec.copy(scratchAnchor);
+        if (isLayers) {
+          projVec.addScaledVector(scratchOffset, currentExplode);
+        }
         projVec.project(camera);
 
         if (projVec.z > 1) {
