@@ -311,7 +311,7 @@ export function GenericCellCanvas({
       const mx = clientX - rect.left;
       const my = clientY - rect.top;
       let bestId: string | null = null;
-      let bestDist = 52;
+      let bestDist = 30;
       const bestPt = new THREE.Vector3();
       for (const org of propsRef.current.organelles) {
         if (allowedIds && !allowedIds.has(org.id)) continue;

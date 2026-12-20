@@ -826,10 +826,9 @@ export function CellCanvas({
         const mx = clientX - rect.left;
         const my = clientY - rect.top;
         let bestId: string | null = null;
-        let bestDist = 68;
+        let bestDist = 30;
         let bestPt = new THREE.Vector3();
         for (const org of ORGANELLES) {
-          if (org.id === 'cytoplasm') continue; // cytoplasm acts as open-interior fallback
           const candidates: THREE.Vector3[] = [];
           const snapped = snappedSpecimenAnchors.get(org.id);
           if (snapped) candidates.push(snapped);
@@ -857,13 +856,7 @@ export function CellCanvas({
             }
           }
         }
-        if (bestId) return { id: bestId, obj: scene, point: bestPt };
-        // Fallback: anywhere inside the open cell interior shows Cytoplasm right at cursor
-        const boxHit = new THREE.Vector3();
-        if (raycaster.ray.intersectBox(specimenWorldBox, boxHit)) {
-          return { id: 'cytoplasm', obj: scene, point: boxHit };
-        }
-        return null;
+        return bestId ? { id: bestId, obj: scene, point: bestPt } : null;
       }
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
