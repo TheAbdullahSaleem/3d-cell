@@ -1207,7 +1207,7 @@ export function CellCanvas({
         const y = (-projVec.y * 0.5 + 0.5) * h;
         el.style.opacity = '1';
         el.style.pointerEvents = 'auto';
-        el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -110%)`;
       }
     };
 
@@ -1344,8 +1344,9 @@ export function CellCanvas({
               <button
                 type="button"
                 onClick={() => onSelect(org.id)}
-                className="cursor-pointer px-2 py-0.5 text-[11px] font-medium tracking-tight"
+                className="flex cursor-pointer items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium tracking-tight"
               >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-400" />
                 <span className="whitespace-nowrap">{org.name}</span>
               </button>
               {isHovered && (

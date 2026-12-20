@@ -460,7 +460,7 @@ export function GenericCellCanvas({
         const sy = (-tmpVec.y * 0.5 + 0.5) * h;
         el.style.opacity = '1';
         el.style.pointerEvents = 'auto';
-        el.style.transform = `translate(-50%, -50%) translate(${sx}px, ${sy}px)`;
+        el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -110%)`;
       }
     };
     loop();
@@ -587,8 +587,9 @@ export function GenericCellCanvas({
               <button
                 type="button"
                 onClick={() => onSelect(org.id)}
-                className="cursor-pointer px-2 py-0.5 text-[11px] font-medium tracking-tight"
+                className="flex cursor-pointer items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium tracking-tight"
               >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-yellow-400" />
                 <span className="whitespace-nowrap">{org.name}</span>
               </button>
               {isHovered && (
