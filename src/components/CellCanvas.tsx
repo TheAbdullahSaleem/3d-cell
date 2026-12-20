@@ -446,14 +446,15 @@ export function CellCanvas({
             specimenContainer.updateMatrixWorld(true);
             specimenWorldBox.setFromObject(specimenContainer);
 
-            // Snap each specimenAnchor Z once onto the actual GLB surface so labels stay glued
+            // Snap each specimenAnchor directly along the default camera view ray onto the GLB surface
             const snapRay = new THREE.Raycaster();
-            const snapOrigin = new THREE.Vector3();
-            const snapDir = new THREE.Vector3(0, 0, -1);
+            const snapTarget = new THREE.Vector3();
+            const snapDir = new THREE.Vector3();
             for (const org of ORGANELLES) {
               if (!org.specimenAnchor) continue;
-              snapOrigin.set(org.specimenAnchor[0], org.specimenAnchor[1], 25);
-              snapRay.set(snapOrigin, snapDir);
+              snapTarget.set(org.specimenAnchor[0], org.specimenAnchor[1], org.specimenAnchor[2]);
+              snapDir.subVectors(snapTarget, DEFAULT_CAMERA_POS).normalize();
+              snapRay.set(DEFAULT_CAMERA_POS, snapDir);
               const hits = snapRay.intersectObject(specimenContainer, true);
               if (hits.length > 0) {
                 snappedSpecimenAnchors.set(org.id, hits[0].point.clone());

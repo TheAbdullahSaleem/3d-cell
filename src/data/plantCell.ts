@@ -41,7 +41,7 @@ export const PLANT_CELL_ORGANELLES: OrganelleInfo[] = [
     ],
     note: 'When a plant cell loses water, this membrane pulls away from the cell wall (plasmolysis).',
     anchor: [-4.5, 0.6, 1.6],
-    specimenAnchor: [3.0, 2.35, 0.8],
+    specimenAnchor: [-3.35, 0.75, 0.8],
     cameraOffset: [-8, 3, 12],
     explodeOffset: [-1.4, 0, -1.2],
   },
