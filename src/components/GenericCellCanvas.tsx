@@ -55,6 +55,7 @@ export function GenericCellCanvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const builtRef = useRef<BuiltGenericCell | null>(null);
+  const needsRenderRef = useRef(true);
   const zoomActionRef = useRef<((dir: 'in' | 'out' | 'fit') => void) | null>(null);
   const [loadProgress, setLoadProgress] = useState<number | null>(null);
   const flyRef = useRef<{ pos: THREE.Vector3; target: THREE.Vector3; active: boolean }>({
@@ -95,6 +96,7 @@ export function GenericCellCanvas({
     onSelect,
     onHover,
   };
+  needsRenderRef.current = true;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -206,6 +208,7 @@ export function GenericCellCanvas({
           specimenGroup.updateMatrixWorld(true);
           specimenWorldBox.setFromObject(specimenGroup);
           specimenLoaded = true;
+          needsRenderRef.current = true;
           setLoadProgress(null);
         },
         (evt) => {
@@ -220,10 +223,15 @@ export function GenericCellCanvas({
       );
     }
 
+    const markDirty = () => {
+      needsRenderRef.current = true;
+    };
     const cancelFly = () => {
       flyRef.current.active = false;
+      needsRenderRef.current = true;
     };
     controls.addEventListener('start', cancelFly);
+    controls.addEventListener('change', markDirty);
 
     zoomActionRef.current = (dir) => {
       if (dir === 'fit') {
@@ -335,6 +343,7 @@ export function GenericCellCanvas({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      needsRenderRef.current = true;
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
@@ -345,7 +354,6 @@ export function GenericCellCanvas({
 
     const loop = () => {
       rafId = requestAnimationFrame(loop);
-      const elapsed = clock.getElapsedTime();
       const {
         viewMode: mode,
         organelles: list,
@@ -359,11 +367,22 @@ export function GenericCellCanvas({
       } = propsRef.current;
 
       const showSpecimen = mode === 'model' && specimenLoaded;
-      specimenGroup.visible = showSpecimen;
-      built.root.visible = !showSpecimen;
-
+      const hasAmbient = !showSpecimen && Boolean(built.animate);
+      if (autoRot || flyRef.current.active || hasAmbient) {
+        needsRenderRef.current = true;
+      }
       controls.autoRotate = autoRot;
       controls.autoRotateSpeed = 0.85;
+      if (controls.update()) {
+        needsRenderRef.current = true;
+      }
+
+      if (!needsRenderRef.current) return;
+      needsRenderRef.current = false;
+
+      const elapsed = clock.getElapsedTime();
+      specimenGroup.visible = showSpecimen;
+      built.root.visible = !showSpecimen;
 
       // Apply cutaway transparency to vacuole / outer shell materials
       const shellOpacity = THREE.MathUtils.lerp(0.92, 0.25, cut);
@@ -371,31 +390,38 @@ export function GenericCellCanvas({
         m.opacity = shellOpacity;
       }
 
-      // Apply visibility + explode offsets
-      for (const org of list) {
-        const g = built.groups.get(org.id);
-        const base = built.basePositions.get(org.id);
-        if (!g || !base) continue;
-        g.visible = !hid.has(org.id);
-        const targetX = base.x + org.explodeOffset[0] * exp;
-        const targetY = base.y + org.explodeOffset[1] * exp;
-        const targetZ = base.z + org.explodeOffset[2] * exp;
-        g.position.x = THREE.MathUtils.lerp(g.position.x, targetX, 0.12);
-        g.position.y = THREE.MathUtils.lerp(g.position.y, targetY, 0.12);
-        g.position.z = THREE.MathUtils.lerp(g.position.z, targetZ, 0.12);
+      // Apply visibility + explode offsets (only lerp while moving)
+      if (!showSpecimen) {
+        for (const org of list) {
+          const g = built.groups.get(org.id);
+          const base = built.basePositions.get(org.id);
+          if (!g || !base) continue;
+          g.visible = !hid.has(org.id);
+          const targetX = base.x + org.explodeOffset[0] * exp;
+          const targetY = base.y + org.explodeOffset[1] * exp;
+          const targetZ = base.z + org.explodeOffset[2] * exp;
+          const dx = Math.abs(g.position.x - targetX);
+          const dy = Math.abs(g.position.y - targetY);
+          const dz = Math.abs(g.position.z - targetZ);
+          if (dx + dy + dz > 0.004) {
+            g.position.x = THREE.MathUtils.lerp(g.position.x, targetX, 0.14);
+            g.position.y = THREE.MathUtils.lerp(g.position.y, targetY, 0.14);
+            g.position.z = THREE.MathUtils.lerp(g.position.z, targetZ, 0.14);
+            needsRenderRef.current = true;
+          }
+        }
+        built.animate?.(elapsed);
       }
-
-      built.animate?.(elapsed);
 
       if (flyRef.current.active) {
         camera.position.lerp(flyRef.current.pos, 0.09);
         controls.target.lerp(flyRef.current.target, 0.09);
+        controls.update();
         if (camera.position.distanceTo(flyRef.current.pos) < 0.05) {
           flyRef.current.active = false;
         }
       }
 
-      controls.update();
       renderer.render(scene, camera);
 
       // Update projected 3D labels
@@ -445,6 +471,7 @@ export function GenericCellCanvas({
       cancelAnimationFrame(rafId);
       ro.disconnect();
       controls.removeEventListener('start', cancelFly);
+      controls.removeEventListener('change', markDirty);
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       renderer.domElement.removeEventListener('pointermove', onMove);
@@ -483,6 +510,7 @@ export function GenericCellCanvas({
         ? new THREE.Vector3(targetCoords[0] + 0.5, targetCoords[1] + 0.8, 9.5)
         : new THREE.Vector3(...org.cameraOffset);
     flyRef.current = { pos, target, active: true };
+    needsRenderRef.current = true;
   }, [focusRequest, organelles, viewMode]);
 
   return (
