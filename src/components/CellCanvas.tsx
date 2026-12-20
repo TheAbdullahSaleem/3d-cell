@@ -1167,10 +1167,13 @@ export function CellCanvas({
           el.style.pointerEvents = 'none';
           continue;
         }
-        const dynAnchor = layersLoaded ? dynamicAnchorsRef.current.get(org.id) : null;
-        const dynExplode = layersLoaded ? dynamicExplodeRef.current.get(org.id) : null;
+        const dynAnchor = isLayers && layersLoaded ? dynamicAnchorsRef.current.get(org.id) : null;
+        const dynExplode = isLayers && layersLoaded ? dynamicExplodeRef.current.get(org.id) : null;
         if (dynAnchor) scratchAnchor.copy(dynAnchor);
-        else scratchAnchor.set(org.anchor[0], org.anchor[1], org.anchor[2]);
+        else {
+          const a = !isLayers && org.specimenAnchor ? org.specimenAnchor : org.anchor;
+          scratchAnchor.set(a[0], a[1], a[2]);
+        }
         if (dynExplode) scratchOffset.copy(dynExplode);
         else scratchOffset.set(org.explodeOffset[0], org.explodeOffset[1], org.explodeOffset[2]);
 
