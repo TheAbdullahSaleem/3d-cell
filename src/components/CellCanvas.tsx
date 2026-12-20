@@ -283,6 +283,7 @@ export function CellCanvas({
     specimenContainer.visible = false;
     scene.add(specimenContainer);
     let specimenLoaded = false;
+    const specimenWorldBox = new THREE.Box3();
 
     // Standalone big-model Organelle Studio container
     const inspectContainer = new THREE.Group();
@@ -441,6 +442,8 @@ export function CellCanvas({
             model.scale.setScalar(scale);
             model.position.copy(center).multiplyScalar(-scale);
             specimenContainer.add(model);
+            specimenContainer.updateMatrixWorld(true);
+            specimenWorldBox.setFromObject(specimenContainer);
             specimenLoaded = true;
             specimenState = 'loaded';
             needsRenderRef.current = true;
@@ -786,9 +789,8 @@ export function CellCanvas({
         pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        // Gate hover strictly to actual 3D specimen mesh hits (no phantom labels in empty space)
-        if (!specimenLoaded || specimenContainer.children.length === 0) return null;
-        if (raycaster.intersectObjects(specimenContainer.children, true).length === 0) return null;
+        // Fast O(1) bounding-box gate instead of raycasting 100k+ GLB triangles per mousemove
+        if (!specimenLoaded || !raycaster.ray.intersectsBox(specimenWorldBox)) return null;
 
         const mx = clientX - rect.left;
         const my = clientY - rect.top;
@@ -873,7 +875,12 @@ export function CellCanvas({
       }
     };
 
+    let lastMoveTs = 0;
     const onPointerMove = (e: PointerEvent) => {
+      if (e.buttons !== 0) return;
+      const now = performance.now();
+      if (now - lastMoveTs < 32) return;
+      lastMoveTs = now;
       if (stateRef.current.inspectedOrganelleId) {
         const spId = pickSubpart(e.clientX, e.clientY);
         if (spId !== hoveredSubpartId) {

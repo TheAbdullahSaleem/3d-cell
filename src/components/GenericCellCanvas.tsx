@@ -116,7 +116,7 @@ export function GenericCellCanvas({
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -153,6 +153,7 @@ export function GenericCellCanvas({
     const specimenGroup = new THREE.Group();
     scene.add(specimenGroup);
     let specimenLoaded = false;
+    const specimenWorldBox = new THREE.Box3();
     let disposed = false;
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('/draco/');
@@ -202,6 +203,8 @@ export function GenericCellCanvas({
 
           specimenGroup.add(model);
           specimenGroup.rotation.set(rotX, rotY, rotZ);
+          specimenGroup.updateMatrixWorld(true);
+          specimenWorldBox.setFromObject(specimenGroup);
           specimenLoaded = true;
           setLoadProgress(null);
         },
@@ -253,10 +256,8 @@ export function GenericCellCanvas({
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      // Gate hover strictly to actual 3D specimen mesh hits (no phantom labels in empty space!)
-      if (specimenGroup.children.length === 0) return null;
-      const meshHits = raycaster.intersectObjects(specimenGroup.children, true);
-      if (meshHits.length === 0) return null;
+      // Fast O(1) bounding-box gate instead of raycasting 100k+ GLB triangles per mousemove
+      if (!specimenLoaded || !raycaster.ray.intersectsBox(specimenWorldBox)) return null;
 
       const allowedIds = propsRef.current.specimenOrganelleIds
         ? new Set(propsRef.current.specimenOrganelleIds)
@@ -312,8 +313,12 @@ export function GenericCellCanvas({
       const hitId = pickId(e.clientX, e.clientY);
       propsRef.current.onSelect(hitId);
     };
+    let lastMoveTs = 0;
     const onMove = (e: PointerEvent) => {
       if (e.buttons !== 0) return;
+      const now = performance.now();
+      if (now - lastMoveTs < 32) return;
+      lastMoveTs = now;
       const hitId = pickId(e.clientX, e.clientY);
       if (hitId !== propsRef.current.hoveredId) {
         propsRef.current.onHover(hitId);
