@@ -284,6 +284,7 @@ export function CellCanvas({
     scene.add(specimenContainer);
     let specimenLoaded = false;
     const specimenWorldBox = new THREE.Box3();
+    const snappedSpecimenAnchors = new Map<string, THREE.Vector3>();
 
     // Standalone big-model Organelle Studio container
     const inspectContainer = new THREE.Group();
@@ -444,6 +445,21 @@ export function CellCanvas({
             specimenContainer.add(model);
             specimenContainer.updateMatrixWorld(true);
             specimenWorldBox.setFromObject(specimenContainer);
+
+            // Snap each specimenAnchor Z once onto the actual GLB surface so labels stay glued
+            const snapRay = new THREE.Raycaster();
+            const snapOrigin = new THREE.Vector3();
+            const snapDir = new THREE.Vector3(0, 0, -1);
+            for (const org of ORGANELLES) {
+              if (!org.specimenAnchor) continue;
+              snapOrigin.set(org.specimenAnchor[0], org.specimenAnchor[1], 25);
+              snapRay.set(snapOrigin, snapDir);
+              const hits = snapRay.intersectObject(specimenContainer, true);
+              if (hits.length > 0) {
+                snappedSpecimenAnchors.set(org.id, hits[0].point.clone());
+              }
+            }
+
             specimenLoaded = true;
             specimenState = 'loaded';
             needsRenderRef.current = true;
@@ -798,8 +814,13 @@ export function CellCanvas({
         let bestDist = 36;
         let bestPt = new THREE.Vector3();
         for (const org of ORGANELLES) {
-          const a = org.specimenAnchor ?? org.anchor;
-          tmpSpecimenPick.set(a[0], a[1], a[2]).project(camera);
+          const snapped = snappedSpecimenAnchors.get(org.id);
+          if (snapped) {
+            tmpSpecimenPick.copy(snapped).project(camera);
+          } else {
+            const a = org.specimenAnchor ?? org.anchor;
+            tmpSpecimenPick.set(a[0], a[1], a[2]).project(camera);
+          }
           if (tmpSpecimenPick.z > 1) continue;
           const sx = (tmpSpecimenPick.x * 0.5 + 0.5) * rect.width;
           const sy = (-tmpSpecimenPick.y * 0.5 + 0.5) * rect.height;
@@ -807,7 +828,11 @@ export function CellCanvas({
           if (d < bestDist) {
             bestDist = d;
             bestId = org.id;
-            bestPt.set(a[0], a[1], a[2]);
+            if (snapped) bestPt.copy(snapped);
+            else {
+              const a = org.specimenAnchor ?? org.anchor;
+              bestPt.set(a[0], a[1], a[2]);
+            }
           }
         }
         return bestId ? { id: bestId, obj: scene, point: bestPt } : null;
@@ -1183,7 +1208,9 @@ export function CellCanvas({
         }
         const dynAnchor = isLayers && layersLoaded ? dynamicAnchorsRef.current.get(org.id) : null;
         const dynExplode = isLayers && layersLoaded ? dynamicExplodeRef.current.get(org.id) : null;
+        const snapped = !isLayers ? snappedSpecimenAnchors.get(org.id) : null;
         if (dynAnchor) scratchAnchor.copy(dynAnchor);
+        else if (snapped) scratchAnchor.copy(snapped);
         else {
           const a = !isLayers && org.specimenAnchor ? org.specimenAnchor : org.anchor;
           scratchAnchor.set(a[0], a[1], a[2]);

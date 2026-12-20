@@ -55,6 +55,7 @@ export function GenericCellCanvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const builtRef = useRef<BuiltGenericCell | null>(null);
+  const snappedSpecimenAnchorsRef = useRef<Map<string, THREE.Vector3>>(new Map());
   const needsRenderRef = useRef(true);
   const zoomActionRef = useRef<((dir: 'in' | 'out' | 'fit') => void) | null>(null);
   const [loadProgress, setLoadProgress] = useState<number | null>(null);
@@ -162,6 +163,9 @@ export function GenericCellCanvas({
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(dracoLoader);
 
+    // Clear previously snapped anchors when switching cell types
+    snappedSpecimenAnchorsRef.current.clear();
+
     if (specimenUrl) {
       setLoadProgress(10);
       gltfLoader.load(
@@ -207,6 +211,21 @@ export function GenericCellCanvas({
           specimenGroup.rotation.set(rotX, rotY, rotZ);
           specimenGroup.updateMatrixWorld(true);
           specimenWorldBox.setFromObject(specimenGroup);
+
+          // Snap each specimenAnchor's Z once onto the actual GLB surface so labels never drift
+          const snapRay = new THREE.Raycaster();
+          const snapOrigin = new THREE.Vector3();
+          const snapDir = new THREE.Vector3(0, 0, -1);
+          for (const org of propsRef.current.organelles) {
+            if (!org.specimenAnchor) continue;
+            snapOrigin.set(org.specimenAnchor[0], org.specimenAnchor[1], 20);
+            snapRay.set(snapOrigin, snapDir);
+            const hits = snapRay.intersectObject(specimenGroup, true);
+            if (hits.length > 0) {
+              snappedSpecimenAnchorsRef.current.set(org.id, hits[0].point.clone());
+            }
+          }
+
           specimenLoaded = true;
           needsRenderRef.current = true;
           setLoadProgress(null);
@@ -276,8 +295,13 @@ export function GenericCellCanvas({
       let bestDist = 36; // tight accurate radius around each real organelle
       for (const org of propsRef.current.organelles) {
         if (allowedIds && !allowedIds.has(org.id)) continue;
-        const a = org.specimenAnchor ?? org.anchor;
-        tmpPickVec.set(a[0], a[1], a[2]).project(camera);
+        const snapped = snappedSpecimenAnchorsRef.current.get(org.id);
+        if (snapped) {
+          tmpPickVec.copy(snapped).project(camera);
+        } else {
+          const a = org.specimenAnchor ?? org.anchor;
+          tmpPickVec.set(a[0], a[1], a[2]).project(camera);
+        }
         if (tmpPickVec.z > 1) continue;
         const sx = (tmpPickVec.x * 0.5 + 0.5) * rect.width;
         const sy = (-tmpPickVec.y * 0.5 + 0.5) * rect.height;
@@ -443,13 +467,18 @@ export function GenericCellCanvas({
           el.style.pointerEvents = 'none';
           continue;
         }
-        const anchorPos =
-          showSpecimen && org.specimenAnchor ? org.specimenAnchor : org.anchor;
-        tmpVec.set(
-          anchorPos[0] + (showSpecimen ? 0 : org.explodeOffset[0] * exp),
-          anchorPos[1] + (showSpecimen ? 0 : org.explodeOffset[1] * exp),
-          anchorPos[2] + (showSpecimen ? 0 : org.explodeOffset[2] * exp)
-        );
+        const snapped = showSpecimen ? snappedSpecimenAnchorsRef.current.get(org.id) : null;
+        if (snapped) {
+          tmpVec.copy(snapped);
+        } else {
+          const anchorPos =
+            showSpecimen && org.specimenAnchor ? org.specimenAnchor : org.anchor;
+          tmpVec.set(
+            anchorPos[0] + (showSpecimen ? 0 : org.explodeOffset[0] * exp),
+            anchorPos[1] + (showSpecimen ? 0 : org.explodeOffset[1] * exp),
+            anchorPos[2] + (showSpecimen ? 0 : org.explodeOffset[2] * exp)
+          );
+        }
         tmpVec.project(camera);
         if (tmpVec.z > 1) {
           el.style.opacity = '0';
