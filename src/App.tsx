@@ -133,7 +133,6 @@ export function App() {
         if (inspectedOrganelleId && inspectedOrganelleId !== id) {
           setInspectedOrganelleId(id);
         }
-        setViewMode('layers');
         setHiddenIds((prev) => {
           if (!prev.has(id)) return prev;
           const next = new Set(prev);

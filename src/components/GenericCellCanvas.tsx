@@ -243,7 +243,32 @@ export function GenericCellCanvas({
     let downX = 0;
     let downY = 0;
 
+    const tmpPickVec = new THREE.Vector3();
+    const pickNearestAnchor = (clientX: number, clientY: number): string | null => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      let bestId: string | null = null;
+      let bestDist = 64; // px threshold around each organelle anchor
+      for (const org of propsRef.current.organelles) {
+        const a = org.specimenAnchor ?? org.anchor;
+        tmpPickVec.set(a[0], a[1], a[2]).project(camera);
+        if (tmpPickVec.z > 1) continue;
+        const sx = (tmpPickVec.x * 0.5 + 0.5) * rect.width;
+        const sy = (-tmpPickVec.y * 0.5 + 0.5) * rect.height;
+        const d = Math.hypot(mx - sx, my - sy);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = org.id;
+        }
+      }
+      return bestId;
+    };
+
     const pickId = (clientX: number, clientY: number): string | null => {
+      if (propsRef.current.viewMode === 'model' && specimenLoaded) {
+        return pickNearestAnchor(clientX, clientY);
+      }
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -271,8 +296,17 @@ export function GenericCellCanvas({
       const hitId = pickId(e.clientX, e.clientY);
       propsRef.current.onSelect(hitId);
     };
+    const onMove = (e: PointerEvent) => {
+      if (e.buttons !== 0) return;
+      const hitId = pickId(e.clientX, e.clientY);
+      if (hitId !== propsRef.current.hoveredId) {
+        propsRef.current.onHover(hitId);
+      }
+      renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
+    };
     renderer.domElement.addEventListener('pointerdown', onDown);
     renderer.domElement.addEventListener('pointerup', onUp);
+    renderer.domElement.addEventListener('pointermove', onMove);
 
     const onResize = () => {
       const w = container.clientWidth;
@@ -386,6 +420,7 @@ export function GenericCellCanvas({
       controls.removeEventListener('start', cancelFly);
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
+      renderer.domElement.removeEventListener('pointermove', onMove);
       controls.dispose();
       dracoLoader.dispose();
       specimenGroup.traverse((obj) => {

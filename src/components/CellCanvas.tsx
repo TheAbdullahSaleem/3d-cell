@@ -776,12 +776,33 @@ export function CellCanvas({
       needsRenderRef.current = true;
     };
 
+    const tmpSpecimenPick = new THREE.Vector3();
     const pickOrganelle = (
       clientX: number,
       clientY: number
     ): { id: string; obj: THREE.Object3D; point: THREE.Vector3 } | null => {
-      if (stateRef.current.viewMode !== 'layers') return null;
       const rect = renderer.domElement.getBoundingClientRect();
+      if (stateRef.current.viewMode !== 'layers') {
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+        let bestId: string | null = null;
+        let bestDist = 64;
+        let bestPt = new THREE.Vector3();
+        for (const org of ORGANELLES) {
+          const a = org.specimenAnchor ?? org.anchor;
+          tmpSpecimenPick.set(a[0], a[1], a[2]).project(camera);
+          if (tmpSpecimenPick.z > 1) continue;
+          const sx = (tmpSpecimenPick.x * 0.5 + 0.5) * rect.width;
+          const sy = (-tmpSpecimenPick.y * 0.5 + 0.5) * rect.height;
+          const d = Math.hypot(mx - sx, my - sy);
+          if (d < bestDist) {
+            bestDist = d;
+            bestId = org.id;
+            bestPt.set(a[0], a[1], a[2]);
+          }
+        }
+        return bestId ? { id: bestId, obj: scene, point: bestPt } : null;
+      }
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
