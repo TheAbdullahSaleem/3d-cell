@@ -249,7 +249,7 @@ export function GenericCellCanvas({
       const mx = clientX - rect.left;
       const my = clientY - rect.top;
       let bestId: string | null = null;
-      let bestDist = 64; // px threshold around each organelle anchor
+      let bestDist = 78; // px threshold around each organelle anchor
       for (const org of propsRef.current.organelles) {
         const a = org.specimenAnchor ?? org.anchor;
         tmpPickVec.set(a[0], a[1], a[2]).project(camera);

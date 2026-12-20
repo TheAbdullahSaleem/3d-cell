@@ -786,7 +786,7 @@ export function CellCanvas({
         const mx = clientX - rect.left;
         const my = clientY - rect.top;
         let bestId: string | null = null;
-        let bestDist = 64;
+        let bestDist = 78;
         let bestPt = new THREE.Vector3();
         for (const org of ORGANELLES) {
           const a = org.specimenAnchor ?? org.anchor;
